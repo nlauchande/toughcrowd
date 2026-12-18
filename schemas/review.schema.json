@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "toughcrowd reviewer return",
+  "description": "What every reviewer returns to the conductor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reviewer", "score", "case", "flips_if"],
+  "properties": {
+    "reviewer": {
+      "description": "The reviewer's seat.",
+      "enum": [
+        "NaySayer",
+        "FirstPrinciplesThinker",
+        "IrrationalOptimist",
+        "Pragmatist",
+        "Reckless",
+        "SecondOrderThinker"
+      ]
+    },
+    "score": {
+      "description": "1 to 5, as the reviewer's brief defines it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "case": {
+      "description": "The reviewer's strongest point, in one or two sentences.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "flips_if": {
+      "description": "The one observable fact that would move the score by two points.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "assumed": {
+      "description": "How the reviewer read a thin pitch, if it had to assume anything.",
+      "type": "string",
+      "maxLength": 300
+    },
+    "predictions": {
+      "description": "SecondOrderThinker only: dated, observable predictions for the ledger.",
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["by", "observable"],
+        "properties": {
+          "by": {
+            "description": "The date to check, as YYYY-MM-DD.",
+            "type": "string",
+            "format": "date"
+          },
+          "observable": {
+            "description": "Something a person could observe on that date.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    }
+  }
+}
