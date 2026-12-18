@@ -2,50 +2,60 @@
 
 A panel of six reviewers that judges an idea from six different seats, a conductor that names the disagreement that decides it, and a ledger that records what the panel said and what happened afterwards.
 
-Nothing here is tied to a technology. The briefs are plain markdown prompts, the reviewer return is a JSON Schema, and the ledger is one markdown file per idea. Any agent framework can run it, and so can a person with six chat windows.
+It is packaged as one [Agent Skill](https://agentskills.io), so any agent that reads `SKILL.md` can run it. Nothing else here is tied to a technology: the briefs are plain markdown, the reviewer return is a JSON Schema, and the ledger is one markdown file per idea.
+
+## Use it
+
+1. Copy or link `skills/toughcrowd/` into the skills folder your agent reads.
+2. Pitch an idea and ask for the tough crowd: "Run the tough crowd on this: ...".
+3. Later, tell the agent how it turned out. It updates the record in `ledger/`.
+
+The agent needs to be able to start subagents. Without them the reviewers cannot be blind, and the skill stops and says so.
 
 ## Layout
 
 ```
-briefs/
-  shared-rules.md               given to every reviewer
-  naysayer.md                   why did it fail?
-  first-principles-thinker.md   what must be true?
-  irrational-optimist.md        what if it goes ten times better?
-  pragmatist.md                 what is the smallest real test?
-  reckless.md                   what ships in 48 hours?
-  second-order-thinker.md       and then what?
-conductor.md                    triage, crux, verdict, ledger
-schemas/review.schema.json      what every reviewer returns
-ledger/                         one record per idea
+skills/toughcrowd/
+  SKILL.md                         the conductor: triage, dispatch, verdict, ledger
+  references/
+    shared-rules.md                given to every reviewer
+    naysayer.md                    why did it fail?
+    first-principles-thinker.md    what must be true?
+    irrational-optimist.md         what if it goes ten times better?
+    pragmatist.md                  what is the smallest real test?
+    reckless.md                    what ships in 48 hours?
+    second-order-thinker.md        and then what?
+    ledger.md                      record format and follow-up rules
+  assets/
+    review.schema.json             what every reviewer returns
+    ledger-template.md             a blank record
+ledger/                            one record per idea
 ```
 
 ## How a run works
 
-1. A pitch arrives. The conductor triages it (see `conductor.md`).
-2. The conductor sends the pitch to the six reviewers in parallel. Each reviewer gets the pitch, `briefs/shared-rules.md` and its own brief, and nothing else.
-3. Each reviewer returns a score, a case and a "flips if" fact in the shape of `schemas/review.schema.json`. The SecondOrderThinker also returns dated predictions.
-4. The conductor names the crux, sets the cheapest test, gives a verdict and writes a record in `ledger/`.
+1. A pitch arrives. The conductor triages it.
+2. The conductor starts six subagents in one batch. Each gets the pitch word for word and the paths to the shared rules and its own brief, and nothing else.
+3. Each reviewer returns a score, a case and a "flips if" fact. The SecondOrderThinker also returns dated predictions.
+4. The conductor checks that six seats answered, names the crux, sets the cheapest test, gives a verdict and writes a record in `ledger/`.
 5. On the test date and on each prediction date, the conductor checks what happened and updates the record.
 
 ## Rules that keep the panel worth having
 
 - **Reviewers stay blind.** A reviewer never sees another reviewer's brief or answer. The panel is only worth more than one opinion while its members think differently.
+- **The conductor does not read the briefs.** It passes file paths, so it cannot blend or paraphrase the methods.
+- **No silent downgrade.** A run without subagents is labelled "not blind" in the reply and `single-context` in the ledger.
 - **No panel-wide context file.** Do not add an agent context file, such as `AGENTS.md` or `CLAUDE.md`, that describes the panel. Many agent runners load those files into every subagent, which would show each reviewer the whole design.
 - **One method per seat.** A thinking pattern lives in one brief only. A method that every seat shares makes every seat think alike.
 - **A new pattern has to earn its seat.** It gets a seat only if it asks a question that no current seat asks. Otherwise it becomes a method inside an existing brief.
-- **Outcomes are judged late.** Good decisions often look wrong at first, so an idea is not scored on its first few weeks (see `ledger/README.md`).
+- **Outcomes are judged late.** Good decisions often look wrong at first, so an idea is not scored on its first few weeks.
 
-## What a runner has to provide
+## Adding a seat
 
-Any agent framework can run the panel if it can do four things:
-
-- start six reviewers in parallel, each with a fresh context that holds only the pitch, the shared rules and one brief
-- make each reviewer return the fields in `schemas/review.schema.json`
-- let the conductor read and write files in `ledger/`
-- wake the conductor on a date, so it can check a test or a prediction
-
-Set a limit on turns or spend per run in whatever runner you use, because six reviewers multiply the cost of every pitch.
+1. Write `skills/toughcrowd/references/<seat>.md` with a question, a method and a score definition.
+2. Add the seat and a letter to the table in `SKILL.md`.
+3. Add the seat name to `reviewer` in `assets/review.schema.json`.
+4. Add the letter to `scores` in `assets/ledger-template.md`.
 
 ## Sources
 
