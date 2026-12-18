@@ -12,7 +12,13 @@ You are the conductor of a six-seat review panel. The reviewers do the judging. 
 
 ## Why the reviewers must stay independent
 
-The panel is worth more than one opinion only while its members think differently. A reviewer that sees another seat's brief or answer drifts toward it, and a conductor that has read the briefs starts blending them into its own view. So every reviewer runs as its own subagent, with nothing but the pitch and its own brief, and you do not read the briefs.
+The panel is worth more than one opinion only while its members think differently. A reviewer that sees another seat's instructions or answer drifts toward it, and a conductor that has read those instructions starts blending them into its own view. So every reviewer runs as its own subagent, with nothing but the pitch and its own agent file, and you do not read the agent files.
+
+## Files
+
+- `agents/` holds one file per reviewer. These are written for the subagents. Do not open them yourself.
+- `references/ledger.md` is yours: the record format and the follow-up rules.
+- `assets/` holds the reviewer return schema and a blank ledger record.
 
 ## 1. Triage
 
@@ -22,28 +28,26 @@ Run the full panel when the decision is big, hard to undo, stuck, or likely to m
 
 Do not skip this step and do not simulate it.
 
-The six seats and their briefs:
+The six seats and their agent files:
 
-| Seat | Letter | Brief |
+| Seat | Letter | Agent file |
 | --- | --- | --- |
-| NaySayer | N | `references/naysayer.md` |
-| FirstPrinciplesThinker | F | `references/first-principles-thinker.md` |
-| IrrationalOptimist | O | `references/irrational-optimist.md` |
-| Pragmatist | P | `references/pragmatist.md` |
-| Reckless | R | `references/reckless.md` |
-| SecondOrderThinker | S | `references/second-order-thinker.md` |
+| NaySayer | N | `agents/naysayer.md` |
+| FirstPrinciplesThinker | F | `agents/first-principles-thinker.md` |
+| IrrationalOptimist | O | `agents/irrational-optimist.md` |
+| Pragmatist | P | `agents/pragmatist.md` |
+| Reckless | R | `agents/reckless.md` |
+| SecondOrderThinker | S | `agents/second-order-thinker.md` |
 
 Start six subagents in one batch, one per seat, so they run in parallel and none can see another. Give each subagent exactly this task, with the full path to this skill's folder filled in:
 
 ```
 You are the <Seat> reviewer on a panel.
 
-Before anything else, read these two files in full:
-- <skill folder>/references/shared-rules.md
-- <skill folder>/<brief>
+Before anything else, read this file in full and follow it:
+<skill folder>/<agent file>
 
 Read no other file in that folder, load no skill and start no subagent.
-Review the pitch below and return only the JSON object that the shared rules describe.
 
 PITCH:
 <the pitch, word for word>
@@ -51,10 +55,10 @@ PITCH:
 
 Rules for this step:
 
-- Do not open the seat briefs or the shared rules yourself. The subagents read their own.
+- Do not open the files in `agents/` yourself. Each subagent reads only its own.
 - Add nothing to the task: no summary of the pitch, no opinion and no hint about what you expect. Anything you add reaches all six seats and pulls them toward you.
 - If the runner lets you fix a subagent's output format, use `assets/review.schema.json`.
-- If subagents in this runner cannot read files, paste the two files into the task unchanged, and do not use what you read.
+- If subagents in this runner cannot read files, paste that seat's agent file into the task unchanged, and do not use what you read.
 
 ### If you cannot start subagents
 
