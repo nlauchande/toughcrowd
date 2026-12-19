@@ -74,6 +74,7 @@ The agent needs to be able to start subagents. Without them the reviewers cannot
 ```
 skills/toughcrowd/
   SKILL.md                         the conductor: triage, dispatch, verdict, ledger
+  LICENSE.txt                      the licence, kept here so it travels with every install
   agents/                          one file per reviewer, read only by its subagent
     naysayer.md                    why did it fail?
     first-principles-thinker.md    what must be true?
@@ -129,3 +130,7 @@ The first-principles and second-order methods in the agent files were adapted fr
 - [How to use Second-Order Thinking to get ahead of 99% of people](https://x.com/BookNoteApp/status/2133555315786576171)
 
 The agent files restate the methods in their own words. Read the posts for the full explanations and examples.
+
+## Licence
+
+Released under the [MIT licence](LICENSE). You can use, change and share it, including commercially, as long as the copyright notice and the licence text stay with it. It comes with no warranty.
