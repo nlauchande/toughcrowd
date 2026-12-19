@@ -3,7 +3,7 @@ name: toughcrowd
 description: Runs an idea past a panel of six blind reviewers (NaySayer, FirstPrinciplesThinker, IrrationalOptimist, Pragmatist, Reckless, SecondOrderThinker), names the disagreement that decides it, gives a verdict and logs it for follow-up. Use when the user pitches an idea, plan or decision and asks for the tough crowd, the panel, a stress-test or a multi-angle review, or when they report how an earlier verdict turned out.
 compatibility: Requires an agent that can start subagents with separate context and that can read files in this skill's folder. Without subagents the skill stops, unless the user accepts a run that is not blind.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # toughcrowd

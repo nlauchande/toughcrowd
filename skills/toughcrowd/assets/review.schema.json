@@ -24,19 +24,19 @@
       "maximum": 5
     },
     "case": {
-      "description": "The reviewer's strongest point, in one or two sentences.",
+      "description": "The reviewer's strongest point, in one or two sentences of 80 words at most.",
       "type": "string",
       "minLength": 1,
-      "maxLength": 500
+      "maxLength": 600
     },
     "flips_if": {
-      "description": "The one observable fact that would move the score by two points.",
+      "description": "The one observable fact that would move the score by two points, in one sentence of 40 words at most.",
       "type": "string",
       "minLength": 1,
       "maxLength": 300
     },
     "assumed": {
-      "description": "How the reviewer read a thin pitch, if it had to assume anything.",
+      "description": "How the reviewer read a thin pitch, if it had to assume anything, in one sentence of 40 words at most.",
       "type": "string",
       "maxLength": 300
     },
