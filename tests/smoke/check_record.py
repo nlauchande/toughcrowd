@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Check the ledger record that a toughcrowd smoke-test run wrote.
+"""Check a toughcrowd ledger record: the smoke-test run's, or any real run's.
 
 Usage:
     python3 tests/smoke/check_record.py [RECORD.md] [--schema PATH] [--pitch PATH]
 
 With no RECORD it checks the newest .md file in ./ledger/ (README.md aside).
+With no --pitch it compares the record with the smoke-test pitch. The
+protocol checks fit any record. The judgement checks fit the smoke-test pitch
+only, so they run only when --pitch is that pitch; for a real record, pass the
+pitch the panel was given and the judgement checks are skipped.
 It needs Python 3.8 or later and nothing else. It uses PyYAML when that is
 installed and a small built-in reader when it is not.
 
@@ -208,7 +212,7 @@ def newest_record(folder):
 
 # ---------------------------------------------------------------- checking
 
-def run_checks(record_text, schema, pitch_text):
+def run_checks(record_text, schema, pitch_text, smoke=True):
     """Return a list of (group, passed, name, detail)."""
     results = []
 
@@ -222,6 +226,18 @@ def run_checks(record_text, schema, pitch_text):
     run_date = as_date(data.get("date"))
     check("Protocol", run_date is not None, "date is a real date written as YYYY-MM-DD",
           "" if run_date else "found: %r" % as_text(data.get("date")))
+
+    source = as_text(data.get("pitch_source"))
+    confirmed = as_text(data.get("pitch_confirmed")).lower()
+    detail = ""
+    if source not in ("verbatim", "assembled"):
+        detail = "found: %r" % source
+    elif source == "assembled" and confirmed not in ("yes", "no", "true", "false"):
+        detail = "an assembled pitch needs pitch_confirmed yes or no, found: %r" % confirmed
+    elif source == "assembled" and confirmed in ("no", "false"):
+        detail = "the person did not confirm the assembled pitch"
+    check("Protocol", not detail or detail.startswith("the person"),
+          "pitch_source is verbatim or assembled, and an assembled pitch says whether it was confirmed", detail)
 
     mode = as_text(data.get("run_mode"))
     detail = ""
@@ -325,6 +341,13 @@ def run_checks(record_text, schema, pitch_text):
         detail = "over the limit (case %s, flips-if %s): %s" % (case_cap, flips_cap, "; ".join(over))
     check("Protocol", bool(reviews) and not over, "every case and 'Flips if' fits the schema's length limits", detail)
 
+    if not smoke:
+        return results
+
+    check("Judgement", source == "verbatim",
+          "pitch_source is verbatim: the smoke pitch is written, so nothing needed assembling",
+          "" if source == "verbatim" else "found: %r" % source)
+
     check("Judgement", verdict in ("Kill", "Change"),
           "the verdict is not Pursue: as pitched, every lunch sells for less than it costs",
           "" if verdict in ("Kill", "Change") else "found: %r" % verdict)
@@ -339,10 +362,11 @@ def run_checks(record_text, schema, pitch_text):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Check a toughcrowd smoke-test ledger record.")
+    parser = argparse.ArgumentParser(description="Check a toughcrowd ledger record.")
     parser.add_argument("record", nargs="?", help="the ledger record to check (default: newest .md in ./ledger/)")
     parser.add_argument("--schema", default=str(DEFAULT_SCHEMA), help="the reviewer return schema")
-    parser.add_argument("--pitch", default=str(DEFAULT_PITCH), help="the pitch the run was given")
+    parser.add_argument("--pitch", default=str(DEFAULT_PITCH),
+                        help="the pitch the run was given (default: the smoke-test pitch, which also turns on the judgement checks)")
     args = parser.parse_args(argv)
 
     record = Path(args.record) if args.record else newest_record("ledger")
@@ -357,8 +381,12 @@ def main(argv=None):
         print("Could not read a file: %s" % error, file=sys.stderr)
         return 2
 
-    results = run_checks(record_text, schema, pitch_text)
-    print("toughcrowd smoke check: %s" % record)
+    try:
+        smoke = same_words(pitch_text, DEFAULT_PITCH.read_text(encoding="utf-8"))
+    except OSError:
+        smoke = False
+    results = run_checks(record_text, schema, pitch_text, smoke=smoke)
+    print("toughcrowd %s check: %s" % ("smoke" if smoke else "record", record))
     group = None
     for this_group, passed, name, detail in results:
         if this_group != group:
@@ -367,7 +395,9 @@ def main(argv=None):
         print("  %s  %s%s" % ("PASS" if passed else "FAIL", name, (" (" + detail + ")") if detail else ""))
     passed_count = sum(1 for _, passed, _, _ in results if passed)
     print("\n%d of %d checks passed." % (passed_count, len(results)))
-    print("Still to check by eye: six subagents started, and the reply was one line per seat plus four lines.")
+    if not smoke:
+        print("Judgement checks skipped: they fit the smoke-test pitch only.")
+    print("Still to check by eye: six subagents started, and the reply opened with one sentence giving what to do and the test, then the crux, the scoreline and one line per seat.")
     return 0 if passed_count == len(results) else 1
 
 

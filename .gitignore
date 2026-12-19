@@ -1,3 +1,6 @@
 .DS_Store
 *.swp
 .env
+
+# Temporary copy of evals/ for a run of claude plugin eval
+skills/toughcrowd/evals/

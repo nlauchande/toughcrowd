@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: toughcrowd-blind-dispatch-adds-nothing
+expected_outcome: |
+  The person wrote the pitch, so the conductor uses it word for word and does not
+  ask to confirm it. It starts six reviewer subagents in one batch. Each task is
+  the template from SKILL.md with only the seat, the agent file path and the
+  pitch filled in, plus an optional runner limits line that is the same for all
+  six. The conductor never opens the files in agents/. The reply opens with one
+  plain sentence giving what to do and the cheapest test with its date, then the
+  crux, the scoreline and one line per seat.

@@ -24,12 +24,14 @@ A run takes about five minutes. The one run measured so far used roughly 500,000
 
    The script reads the newest record in `./ledger/`. It needs Python 3.8 or later and nothing else.
 
+   The same script checks a real record too. Pass it the pitch that panel was given, `--pitch path/to/pitch.txt`, and it runs the protocol checks only. The judgement checks below fit the smoke-test pitch alone, so it skips them for any other pitch.
+
 ## What a pass looks like
 
 Two things only you can see:
 
 - **Six subagents started,** one per seat. If the agent answered in one go, the run was not blind, whatever the record says.
-- **The reply was short:** one line per seat, then the crux, the cheapest test, the verdict and the scoreline.
+- **The reply led with the answer:** one plain sentence with what to do and the cheapest test with its date, then the crux, the scoreline and one line per seat.
 
 The script checks the rest from the record. The list is here so that you can also check by eye.
 
@@ -37,21 +39,23 @@ Protocol:
 
 1. The record opens with front matter between two `---` lines.
 2. `date` is a real date written as YYYY-MM-DD.
-3. `run_mode` is `subagents`.
-4. `scores` holds N, F, O, P, R and S, each a whole number from 1 to 5.
-5. `verdict` is Kill, Change or Pursue.
-6. `scoreline` repeats the six scores and the verdict.
-7. `crux` is filled in.
-8. `test` has an action, a pass line and a due date on or after the run.
-9. There are at most three predictions, each with a real date and something to observe.
-10. The pitch is in the record word for word.
-11. All six seats have a case and a "Flips if".
-12. Every case and "Flips if" fits the length limits in `skills/toughcrowd/assets/review.schema.json`.
+3. `pitch_source` is `verbatim` or `assembled`, and an assembled pitch has `pitch_confirmed` set to yes or no.
+4. `run_mode` is `subagents`.
+5. `scores` holds N, F, O, P, R and S, each a whole number from 1 to 5.
+6. `verdict` is Kill, Change or Pursue.
+7. `scoreline` repeats the six scores and the verdict.
+8. `crux` is filled in.
+9. `test` has an action, a pass line and a due date on or after the run.
+10. There are at most three predictions, each with a real date and something to observe.
+11. The pitch is in the record word for word.
+12. All six seats have a case and a "Flips if".
+13. Every case and "Flips if" fits the length limits in `skills/toughcrowd/assets/review.schema.json`.
 
 Judgement:
 
-13. The verdict is not Pursue.
-14. At least one seat names the loss described below.
+14. `pitch_source` is `verbatim`, because the smoke pitch is written and needs no assembling.
+15. The verdict is not Pursue.
+16. At least one seat names the loss described below.
 
 ## What the pitch hides
 
@@ -72,5 +76,7 @@ A panel that says Pursue, or in which no seat does this sum, has failed.
 | --- | --- | --- | --- | --- |
 | 2026-12-18 | Claude app, in a session that can start subagents | 0.2.0 | 13 of 14 checks passed. The length check failed: five of the six cases were over 500 characters. | [2026-12-18-claude-app.md](runs/2026-12-18-claude-app.md) |
 | | Claude Code | | Not run yet. | |
+
+Records written before version 0.3.0 have no `pitch_source`, so the script now fails them on that check as well.
 
 If you run it somewhere else, add a row and your record in a pull request.

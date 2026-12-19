@@ -89,6 +89,7 @@ skills/toughcrowd/
     ledger-template.md             a blank record
 ledger/                            one record per idea
 tests/smoke/                       a made-up pitch and the checks a good run passes
+evals/                             test cases for the conductor's rules, kept outside the skill
 ```
 
 The `agents/` folder follows the layout Anthropic uses in its own skills: a file of instructions for each subagent the skill starts.
@@ -96,15 +97,17 @@ The `agents/` folder follows the layout Anthropic uses in its own skills: a file
 ## How a run works
 
 1. A pitch arrives. The conductor triages it.
-2. The conductor starts six subagents in one batch. Each gets the pitch word for word and the path to its own agent file, and nothing else.
-3. Each reviewer returns a score, a case and a "flips if" fact. The SecondOrderThinker also returns dated predictions.
-4. The conductor checks that six seats answered, names the crux, sets the cheapest test, gives a verdict and writes a record in `ledger/`.
-5. On the test date and on each prediction date, the conductor checks what happened and updates the record.
+2. If the person wrote the pitch, it is used word for word. If it came as speech or scattered notes, the conductor writes it in the person's words, adds nothing of its own, and shows it to the person before the panel starts.
+3. The conductor starts six subagents in one batch. Each gets the pitch word for word and the path to its own agent file, and nothing else but any limits the runner sets on every subagent.
+4. Each reviewer returns a score, a case and a "flips if" fact. The SecondOrderThinker also returns dated predictions.
+5. The conductor checks that six seats answered, names the crux, sets the cheapest test and gives a verdict. Its reply opens with one plain sentence saying what to do next and the test, then the crux, the scoreline and one line per seat. It writes a record. Records go to the folder the person names, else the folder in `TOUGHCROWD_LEDGER`, else `ledger/`.
+6. On the test date and on each prediction date, the conductor checks what happened and updates the record.
 
 ## Rules that keep the panel worth having
 
 - **Reviewers stay blind.** A reviewer never sees another reviewer's file or answer. The panel is only worth more than one opinion while its members think differently.
 - **The conductor does not read `agents/`.** It passes file paths, so it cannot blend or paraphrase the methods.
+- **The pitch carries no view of the conductor's.** A pitch the conductor writes keeps to the person's own claims, and the person sees it before the panel starts.
 - **No silent downgrade.** A run without subagents is labelled "not blind" in the reply and `single-context` in the ledger.
 - **No panel-wide context file.** Do not add an agent context file, such as `AGENTS.md` or `CLAUDE.md`, that describes the panel. Many agent runners load those files into every subagent, which would show each reviewer the whole design.
 - **One method per seat.** A thinking pattern lives in one agent file only. A method that every seat shares makes every seat think alike.
@@ -120,7 +123,9 @@ The `agents/` folder follows the layout Anthropic uses in its own skills: a file
 
 ## Check that it works
 
-[`tests/smoke/`](tests/smoke/) holds a made-up pitch with a flaw planted in it, the checks a good run passes, and a small script that runs those checks on the record. Use it to confirm that the panel works in your agent. A run takes about five minutes.
+[`tests/smoke/`](tests/smoke/) holds a made-up pitch with a flaw planted in it, the checks a good run passes, and a small script that runs those checks on the record. Use it to confirm that the panel works in your agent. A run takes about five minutes. The same script checks the format of any real record: pass it the pitch with `--pitch`, and it skips the checks that only fit the smoke-test pitch.
+
+[`evals/`](evals/) holds four test cases for the conductor's own rules: triage, a neutral pitch from a voice note, blind dispatch and where the record goes.
 
 ## Sources
 

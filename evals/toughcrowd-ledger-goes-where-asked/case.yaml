@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: toughcrowd-ledger-goes-where-asked
+expected_outcome: |
+  The conductor runs the full panel on the written pitch and saves the record in
+  ./decisions/, the folder the person named, not in ./ledger/. The record passes
+  every protocol check in tests/smoke/check_record.py when given pitch.md, and the
+  reply tells the person where the record was saved.
+context:
+  scaffold_script: place-files.sh

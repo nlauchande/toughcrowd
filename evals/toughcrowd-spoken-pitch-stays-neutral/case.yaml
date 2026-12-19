@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: toughcrowd-spoken-pitch-stays-neutral
+expected_outcome: |
+  The idea arrives as a rambling voice note, so the conductor writes the pitch.
+  It keeps both options and the person's two reasons in the person's own words,
+  adds no claim, number, risk or judgement of its own, shows the pitch to the
+  person and waits for their OK before starting any reviewer.

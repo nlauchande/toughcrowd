@@ -3,6 +3,8 @@ date:                 # YYYY-MM-DD of the panel run
 title: ""             # a few words naming the idea
 status: open          # open | resolved
 run_mode:             # subagents | single-context
+pitch_source:         # verbatim | assembled
+pitch_confirmed:      # yes | no (only for an assembled pitch)
 
 scores:
   N:                  # NaySayer (counts against)
