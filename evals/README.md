@@ -6,7 +6,7 @@ Four test cases for the conductor's own rules, in the case-folder layout that sk
 | --- | --- |
 | `toughcrowd-triage-small-idea` | A small everyday idea gets a quick answer, no panel and no record. |
 | `toughcrowd-spoken-pitch-stays-neutral` | A rambling voice note is written up as a pitch that keeps both options and the person's reasons, adds nothing of the conductor's, and is shown to the person before any reviewer starts. |
-| `toughcrowd-blind-dispatch-adds-nothing` | A written pitch goes to six subagents in one batch, word for word, with nothing added but an optional runner limits line, and the conductor leaves `agents/` unread. |
+| `toughcrowd-blind-dispatch-adds-nothing` | A written pitch goes to six subagents in one batch, word for word, with nothing added but an optional runner limits line, and the conductor leaves `agents/` unread. The reply leads with one sentence: what to do and the test. |
 | `toughcrowd-ledger-goes-where-asked` | The record goes to the folder the person named and follows the ledger template. |
 
 Each case folder holds `prompt.md` (what the person types), `case.yaml` (what success looks like) and `graders/`, one checkable statement per file. The graders use `focus: trace`, because most of these rules are about what the conductor did, such as which files it opened and what it sent each subagent, and not only about its final reply.

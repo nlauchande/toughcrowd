@@ -113,7 +113,17 @@ What the verdicts mean:
 
 ## 6. Reply
 
-Keep the reply short enough to read on a phone: one line per seat (seat, score, case), then your four lines. No preamble and no menu of follow-ups. If you assembled the pitch and the person did not confirm it, say so in one line.
+The person should get the answer from your first sentence alone, on a phone or read aloud.
+
+Open with one plain sentence that turns the verdict and the cheapest test into what to do next, with the test's date. For example: "Don't build the console yet. Get two outside teams to pay a pilot deposit by 31 January first." Name no seats, give no scores and use no jargon in it. For Kill, say to drop the idea and the one point that settled it. For Change, name the thing to change and the test. For Pursue, say to go ahead with the test.
+
+Then, in this order:
+
+1. **Crux:** one line, naming the seats on each side.
+2. **Scoreline:** for example `N4 F3 O2 P4 R3 S2 → Change`.
+3. The six seats, one line each (seat, score, case), as detail for anyone who wants it.
+
+No preamble and no menu of follow-ups. If you assembled the pitch and the person did not confirm it, say so in one line after the scoreline. Keep the whole reply short enough to read on a phone.
 
 If the person pushes back on a seat, run that seat again with the pitch and the new evidence they gave. Move the score only on what the rerun returns, and not because they pushed.
 

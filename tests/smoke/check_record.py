@@ -397,7 +397,7 @@ def main(argv=None):
     print("\n%d of %d checks passed." % (passed_count, len(results)))
     if not smoke:
         print("Judgement checks skipped: they fit the smoke-test pitch only.")
-    print("Still to check by eye: six subagents started, and the reply was one line per seat plus four lines.")
+    print("Still to check by eye: six subagents started, and the reply opened with one sentence giving what to do and the test, then the crux, the scoreline and one line per seat.")
     return 0 if passed_count == len(results) else 1
 
 

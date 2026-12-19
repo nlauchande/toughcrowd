@@ -100,7 +100,7 @@ The `agents/` folder follows the layout Anthropic uses in its own skills: a file
 2. If the person wrote the pitch, it is used word for word. If it came as speech or scattered notes, the conductor writes it in the person's words, adds nothing of its own, and shows it to the person before the panel starts.
 3. The conductor starts six subagents in one batch. Each gets the pitch word for word and the path to its own agent file, and nothing else but any limits the runner sets on every subagent.
 4. Each reviewer returns a score, a case and a "flips if" fact. The SecondOrderThinker also returns dated predictions.
-5. The conductor checks that six seats answered, names the crux, sets the cheapest test, gives a verdict and writes a record. Records go to the folder the person names, else the folder in `TOUGHCROWD_LEDGER`, else `ledger/`.
+5. The conductor checks that six seats answered, names the crux, sets the cheapest test and gives a verdict. Its reply opens with one plain sentence saying what to do next and the test, then the crux, the scoreline and one line per seat. It writes a record. Records go to the folder the person names, else the folder in `TOUGHCROWD_LEDGER`, else `ledger/`.
 6. On the test date and on each prediction date, the conductor checks what happened and updates the record.
 
 ## Rules that keep the panel worth having

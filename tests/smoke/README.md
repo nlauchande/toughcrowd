@@ -31,7 +31,7 @@ A run takes about five minutes. The one run measured so far used roughly 500,000
 Two things only you can see:
 
 - **Six subagents started,** one per seat. If the agent answered in one go, the run was not blind, whatever the record says.
-- **The reply was short:** one line per seat, then the crux, the cheapest test, the verdict and the scoreline.
+- **The reply led with the answer:** one plain sentence with what to do and the cheapest test with its date, then the crux, the scoreline and one line per seat.
 
 The script checks the rest from the record. The list is here so that you can also check by eye.
 
