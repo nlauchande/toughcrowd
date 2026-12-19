@@ -57,7 +57,7 @@ cd toughcrowd/skills && zip -r toughcrowd.zip toughcrowd
 
 Anthropic's guide has the upload steps: [Use skills in Claude](https://support.claude.com/en/articles/12512180).
 
-### What has been checked
+### Tested so far
 
 Only the by-hand route into `~/.claude/skills/` has been run so far. The installer commands follow each tool's own documentation and have not yet been run against this repo. If one fails, please open an issue.
 
