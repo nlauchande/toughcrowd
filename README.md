@@ -4,9 +4,66 @@ A panel of six reviewers that judges an idea from six different seats, a conduct
 
 It is packaged as one [Agent Skill](https://agentskills.io), so any agent that reads `SKILL.md` can run it. Nothing else here is tied to a technology: the agent files are plain markdown, the reviewer return is a JSON Schema, and the ledger is one markdown file per idea.
 
+![How toughcrowd works. Your pitch goes word for word to a conductor, which starts six blind reviewers as separate subagents. Each returns a score, its case and what would flip it. The conductor names the crux, the cheapest test and a verdict, and every run is logged in a ledger.](docs/toughcrowd-how-it-works.png)
+
+## Install
+
+The skill is one folder, `skills/toughcrowd/`. Installing it means putting that folder where your agent looks for skills.
+
+### With an installer
+
+Each of these fetches the folder from this repo and puts it in place:
+
+```bash
+# skills CLI: asks which of your agents to install to. Add -g to install for all your projects.
+npx skills add nlauchande/toughcrowd
+
+# GitHub CLI 2.90 or later. Swap claude-code for codex, cursor, gemini-cli or github-copilot.
+gh skill install nlauchande/toughcrowd toughcrowd --agent claude-code --scope user
+
+# Gemini CLI
+gemini skills install https://github.com/nlauchande/toughcrowd.git --path skills/toughcrowd
+```
+
+### By hand
+
+```bash
+git clone https://github.com/nlauchande/toughcrowd
+mkdir -p ~/.claude/skills ~/.agents/skills
+cp -r toughcrowd/skills/toughcrowd ~/.claude/skills/    # Claude Code
+cp -r toughcrowd/skills/toughcrowd ~/.agents/skills/    # Codex, Cursor, Copilot CLI, Gemini CLI
+```
+
+Those two folders cover five agents. The full list, for a personal install or for one shared through a repo:
+
+| Agent | Personal folder | Project folder |
+| --- | --- | --- |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` |
+| Cursor | `~/.agents/skills/` or `~/.cursor/skills/` | `.agents/skills/` or `.cursor/skills/` |
+| GitHub Copilot CLI | `~/.agents/skills/` or `~/.copilot/skills/` | `.agents/skills/` or `.github/skills/` |
+| Gemini CLI | `~/.agents/skills/` or `~/.gemini/skills/` | `.agents/skills/` or `.gemini/skills/` |
+| Hermes | `~/.hermes/skills/` | |
+
+Claude Code and Codex also follow a symlink, so you can link the folder instead of copying it and update it with `git pull`.
+
+### Claude apps
+
+Zip the folder so that `toughcrowd/` itself is at the top of the zip, then upload the zip as a skill:
+
+```bash
+cd toughcrowd/skills && zip -r toughcrowd.zip toughcrowd
+```
+
+Anthropic's guide has the upload steps: [Use skills in Claude](https://support.claude.com/en/articles/12512180).
+
+### What has been checked
+
+Only the by-hand route into `~/.claude/skills/` has been run so far. The installer commands follow each tool's own documentation and have not yet been run against this repo. If one fails, please open an issue.
+
 ## Use it
 
-1. Copy or link `skills/toughcrowd/` into the skills folder your agent reads.
+1. Install the skill, as above.
 2. Pitch an idea and ask for the tough crowd: "Run the tough crowd on this: ...".
 3. Later, tell the agent how it turned out. It updates the record in `ledger/`.
 
