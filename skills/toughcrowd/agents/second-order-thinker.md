@@ -39,7 +39,9 @@ Return one JSON object and nothing else, with these fields:
 
 - `reviewer`: `"SecondOrderThinker"`
 - `score`: a whole number from 1 to 5, as defined above
-- `case`: your strongest point in one or two sentences
-- `flips_if`: the one observable fact that would move your score by two points
-- `assumed`: only if you had to assume something about the pitch
-- `predictions`: up to three objects for the ledger, each with `by` (a date as YYYY-MM-DD) and `observable` (something a person could check on that date)
+- `case`: your strongest point in one or two sentences, 80 words at most
+- `flips_if`: the one observable fact that would move your score by two points, in one sentence of 40 words at most
+- `assumed`: only if you had to assume something about the pitch, in one sentence of 40 words at most
+- `predictions`: up to three objects for the ledger, each with `by` (a date as YYYY-MM-DD) and `observable` (something a person could check on that date, in one sentence of 40 words at most)
+
+Keep to the word limits. The panel is read on a phone and kept in a ledger, and an answer over the limits fails the return schema.

@@ -39,6 +39,8 @@ Return one JSON object and nothing else, with these fields:
 
 - `reviewer`: `"NaySayer"`
 - `score`: a whole number from 1 to 5, as defined above
-- `case`: your strongest point in one or two sentences
-- `flips_if`: the one observable fact that would move your score by two points
-- `assumed`: only if you had to assume something about the pitch
+- `case`: your strongest point in one or two sentences, 80 words at most
+- `flips_if`: the one observable fact that would move your score by two points, in one sentence of 40 words at most
+- `assumed`: only if you had to assume something about the pitch, in one sentence of 40 words at most
+
+Keep to the word limits. The panel is read on a phone and kept in a ledger, and an answer over the limits fails the return schema.
