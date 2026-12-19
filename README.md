@@ -30,6 +30,7 @@ skills/toughcrowd/
     review.schema.json             what every reviewer returns
     ledger-template.md             a blank record
 ledger/                            one record per idea
+tests/smoke/                       a made-up pitch and the checks a good run passes
 ```
 
 The `agents/` folder follows the layout Anthropic uses in its own skills: a file of instructions for each subagent the skill starts.
@@ -58,6 +59,10 @@ The `agents/` folder follows the layout Anthropic uses in its own skills: a file
 2. Add the seat and a letter to the table in `SKILL.md`.
 3. Add the seat name to `reviewer` in `assets/review.schema.json`.
 4. Add the letter to `scores` in `assets/ledger-template.md`.
+
+## Check that it works
+
+[`tests/smoke/`](tests/smoke/) holds a made-up pitch with a flaw planted in it, the checks a good run passes, and a small script that runs those checks on the record. Use it to confirm that the panel works in your agent. A run takes about five minutes.
 
 ## Sources
 
