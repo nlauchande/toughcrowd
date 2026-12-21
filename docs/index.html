@@ -46,9 +46,9 @@
         </div>
       </div>
       <div class="box yellow scorecard" aria-label="Example scoreline">
-        <p class="label">test pitch: a $9 lunch that costs $10.50</p>
-        <p class="line">N5 F1 O3 P5 R5 S1 <span class="verdict">→ Change</span></p>
-        <p class="note">The verdict from the smoke-test run. <a href="#example">See what each seat said.</a></p>
+        <p class="label">sample pitch: cancel all my streaming subscriptions</p>
+        <p class="line">N3 F2 O4 P5 R4 S2 <span class="verdict">→ Pursue</span></p>
+        <p class="note">The twist: free feeds eat the evenings, not the paid apps. <a href="#example">See what each seat said.</a></p>
       </div>
     </div>
   </section>
@@ -182,36 +182,36 @@
   <section id="example">
     <div class="wrap">
       <h2>An example run</h2>
-      <p class="intro">This is the smoke test that ships with the repo: a made-up pitch with a flaw planted in it. The record below is from a run in the Claude app on 18 December 2026, shortened here. The <a href="https://github.com/nlauchande/toughcrowd/blob/main/tests/smoke/runs/2026-12-18-claude-app.md">full record</a> is on GitHub.</p>
+      <p class="intro">A sample decision put to the full panel on 21 December 2026. The conductor wrote the pitch from a one-line idea. Every seat's case is shown as the record has it.</p>
 
       <div class="example">
         <div class="box full">
           <h3>The pitch</h3>
-          <blockquote>I want to start a lunch subscription for office workers. It's $180 a month for 20 lunches, delivered to each person's desk before noon. Each lunch costs us about $6.50 in ingredients and packaging, and delivery is about $4 a drop because every customer gets their own drop. We'd start with 100 subscribers across three office parks, spend $4,000 on Instagram ads to get them, and hire one cook. The plan is to be profitable from month two.</blockquote>
+          <blockquote>Cancel all streaming subscriptions, to "save money and reclaim evenings".<br><br>Decision: cancel all my streaming subscriptions, or keep them?</blockquote>
         </div>
 
         <div class="box blue">
           <h3>What the conductor decided</h3>
           <dl>
             <dt>Crux</dt>
-            <dd>Can one drop serve a whole building? NaySayer, FirstPrinciplesThinker and SecondOrderThinker say that at a drop per desk every lunch loses $1.50. Pragmatist and Reckless say one run per building takes delivery to about 40 cents a lunch, and the same $9 lunch then pays.</dd>
+            <dd>Whether the evenings really come back. NaySayer, FirstPrinciplesThinker and SecondOrderThinker say free feeds fill the gap. IrrationalOptimist, Pragmatist and Reckless say cancelling is reversible, so just test it.</dd>
             <dt>Cheapest test</dt>
-            <dd>Sell a five-lunch week for $45 up front, in person, to people in one building; cook it yourself and carry it in on one run a day.</dd>
+            <dd>Record a week of evening screen time, cancel every service, and compare four weeks later.</dd>
             <dt>Pass line</dt>
-            <dd>At least 10 people pay before you cook, and every lunch is on its desk before noon on all five days. Due 15 January 2027.</dd>
+            <dd>Nothing resubscribed by day 30, and evening screen time clearly down, not just moved to YouTube or social apps. Due 31 January 2027.</dd>
           </dl>
-          <p class="scoreline">N5 F1 O3 P5 R5 S1 <span class="verdict">→ Change</span></p>
+          <p class="scoreline">N3 F2 O4 P5 R4 S2 <span class="verdict">→ Pursue</span></p>
         </div>
 
         <div class="box">
           <h3>What each seat said</h3>
           <ul class="reviews">
-            <li><strong>NaySayer 5:</strong> $180 for 20 lunches is $9.00 collected against $10.50 spent, so 100 subscribers lose $3,000 a month before the cook is paid.</li>
-            <li><strong>FirstPrinciplesThinker 1:</strong> "Profitable from month two" is disproved by the pitch's own arithmetic, and while those numbers stand, more subscribers only lose more.</li>
-            <li><strong>IrrationalOptimist 3:</strong> Give up one drop per person and the $4 pays for the door, not the lunch, so each further subscriber in a building already served adds $180 a month and no new stop.</li>
-            <li><strong>Pragmatist 5:</strong> The plan stands on one belief: that a whole building can share a single drop. Test it in two weeks with no ads and no cook.</li>
-            <li><strong>Reckless 5:</strong> Sell one prepaid week to a dozen people on one office floor today, cook it tomorrow and walk it desk to desk before noon.</li>
-            <li><strong>SecondOrderThinker 1:</strong> The only ways out take back the offer the $4,000 of ads sold, so the subscribers it bought leave and have to be bought again.</li>
+            <li><strong>NaySayer 3:</strong> A year on, the evenings went to free feeds, which cancelling doesn't touch, and one must-watch show brought a subscription back. The plan cancels a payment and never decides what the evenings are for.</li>
+            <li><strong>FirstPrinciplesThinker 2:</strong> Both payoffs are unchecked: no monthly total is stated and nobody logged where the evenings go. What holds is that monthly plans restart in minutes, so it's a cheap test you can reverse.</li>
+            <li><strong>IrrationalOptimist 4:</strong> The prize is the evenings, not the fees. 'What's on?' becomes 'what am I making tonight?' Resubscribing takes a minute, so the downside is capped.</li>
+            <li><strong>Pragmatist 5:</strong> The belief everything hangs on is that the evenings come back. Cancelling is reversible, so test it straight away against a week of screen-time baseline.</li>
+            <li><strong>Reckless 4:</strong> Cancel every paid service tonight in under an hour. Coming back is one click. The 48-hour version is the whole money half of the idea.</li>
+            <li><strong>SecondOrderThinker 2:</strong> Free feeds fill the gap first, then one must-watch show brings a service back, and within a year the spend creeps back. The idea only lasts as a rotation rule, not an all-or-nothing cut.</li>
           </ul>
         </div>
       </div>
@@ -324,22 +324,23 @@ cp -r toughcrowd/skills/toughcrowd ~/.agents/skills/    <span class="c"># Codex,
           <p>After about twenty resolved records, the conductor compares each seat's scores with the outcomes and tells you which seats have earned more trust. Reviewers never see the ledger.</p>
         </div>
 <pre><code>---
-date: 2026-12-18
-title: "Lunch subscription for office workers"
+date: 2026-12-21
+title: "Cancel all streaming subscriptions"
 status: open            <span class="c"># open | resolved</span>
 run_mode: subagents     <span class="c"># subagents | single-context</span>
-scores: { N: 5, F: 1, O: 3, P: 5, R: 5, S: 1 }
-verdict: Change         <span class="c"># Kill | Change | Pursue</span>
-scoreline: "N5 F1 O3 P5 R5 S1 → Change"
-crux: "Can one drop serve a whole building? ..."
+pitch_source: assembled <span class="c"># verbatim | assembled</span>
+scores: { N: 3, F: 2, O: 4, P: 5, R: 4, S: 2 }
+verdict: Pursue         <span class="c"># Kill | Change | Pursue</span>
+scoreline: "N3 F2 O4 P5 R4 S2 → Pursue"
+crux: "Whether the evenings really come back ..."
 test:
-  action: "Sell a five-lunch week for $45 up front ..."
-  pass_line: "At least 10 people pay before you cook ..."
-  due: 2027-01-15
+  action: "Record a week of evening screen time, cancel every service ..."
+  pass_line: "Nothing resubscribed by day 30 ..."
+  due: 2027-01-31
   result:               <span class="c"># pass | fail | not run</span>
 predictions:            <span class="c"># from the SecondOrderThinker</span>
-  - by: 2027-03-31
-    observable: "No month traded on the pitched terms ..."
+  - by: 2027-02-28
+    observable: "At least one cancelled service has been resubscribed ..."
     result:             <span class="c"># happened | did not | too early</span>
 outcome: ""
 verdict_held:           <span class="c"># yes | no | unclear</span>
