@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>toughcrowd: six blind reviewers for your next idea</title>
+  <meta name="description" content="toughcrowd is an open Agent Skill. Six blind reviewers judge your idea from six seats, a conductor names the disagreement that decides it, and a ledger records what happened next.">
+  <meta property="og:title" content="toughcrowd: six blind reviewers for your next idea">
+  <meta property="og:description" content="An open Agent Skill: six blind reviewers, one crux, the cheapest test and a verdict, logged for follow-up.">
+  <meta property="og:image" content="toughcrowd-how-it-works.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">toughcrowd</a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#panel">The panel</a>
+      <a href="#example">Example</a>
+      <a href="#install">Install</a>
+      <a href="#ledger">Ledger</a>
+      <a href="https://github.com/nlauchande/toughcrowd">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="tag">an open Agent Skill</span>
+        <h1>toughcrowd</h1>
+        <p class="sub">six blind reviewers for your next idea</p>
+        <p class="lead">Pitch an idea. Six reviewers judge it from six different seats, each in its own subagent so none can see the others. A conductor names the one disagreement that decides it, sets the cheapest test, and gives a verdict. A ledger records what the panel said and what happened afterwards.</p>
+        <div class="cta">
+          <a class="btn primary" href="#install">Install it</a>
+          <a class="btn" href="https://github.com/nlauchande/toughcrowd">View on GitHub</a>
+        </div>
+      </div>
+      <div class="box yellow scorecard" aria-label="Example scoreline">
+        <p class="label">test pitch: a $9 lunch that costs $10.50</p>
+        <p class="line">N5 F1 O3 P5 R5 S1 <span class="verdict">→ Change</span></p>
+        <p class="note">The verdict from the smoke-test run. <a href="#example">See what each seat said.</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How a run works</h2>
+      <p class="intro">The conductor decides whether the panel is needed, writes down the pitch, starts the reviewers, weighs what they return and keeps the ledger. The reviewers do the judging.</p>
+
+      <div class="steps">
+        <div class="box step">
+          <h3>Triage</h3>
+          <p>Big, hard to undo, stuck, or likely to make people react? The full panel runs. A small everyday idea gets a quick answer without it, and the conductor says so.</p>
+        </div>
+        <div class="box step">
+          <h3>Pitch</h3>
+          <p>If you wrote the pitch, it goes to the panel word for word. If it came as speech or scattered notes, the conductor writes it in your words, adds nothing of its own, and shows it to you before the panel starts.</p>
+        </div>
+        <div class="box step">
+          <h3>Dispatch</h3>
+          <p>Six subagents start in one batch. Each gets the pitch word for word and the path to its own agent file, and nothing else.</p>
+        </div>
+        <div class="box step">
+          <h3>Review</h3>
+          <p>Each reviewer returns a score from 1 to 5, its case, and the one fact that would flip it. The SecondOrderThinker also returns dated predictions.</p>
+        </div>
+        <div class="box step">
+          <h3>Decide</h3>
+          <p>The conductor names the crux, sets the cheapest test with a pass line and a date, and gives a verdict. The reply opens with one plain sentence: what to do next, and the test.</p>
+        </div>
+        <div class="box step">
+          <h3>Follow up</h3>
+          <p>Every run is written to the ledger. On the test date and each prediction date, the conductor checks what happened and updates the record.</p>
+        </div>
+      </div>
+
+      <figure class="figure">
+        <img src="toughcrowd-how-it-works.png" width="2160" height="2700" loading="lazy"
+             alt="How toughcrowd works. Your pitch goes word for word to a conductor, which starts six blind reviewers as separate subagents. Each returns a score, its case and what would flip it. The conductor names the crux, the cheapest test and a verdict, and every run is logged in a ledger.">
+        <figcaption>the whole flow on one page</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="panel">
+    <div class="wrap">
+      <h2>The panel</h2>
+      <p class="intro">Six seats, one question each. A thinking pattern lives in one agent file only, because a method every seat shares makes every seat think alike.</p>
+
+      <div class="panel-frame">
+        <div class="frame-head">
+          <span class="title">Six blind reviewers</span>
+          <span class="aside">separate subagents that can't see each other</span>
+        </div>
+        <div class="seats">
+          <article class="box seat against">
+            <div class="letter" aria-hidden="true">N</div>
+            <div>
+              <h3>NaySayer</h3>
+              <p class="q">why did it fail?</p>
+              <p>It is a year later and the idea failed. Picks the most likely cause of death and asks why, up to five times, until it reaches a cause you could change. Offers no fixes.</p>
+              <p class="score">Scores how likely and how fatal that cause is. The only seat that counts against the idea.</p>
+            </div>
+          </article>
+          <article class="box seat">
+            <div class="letter" aria-hidden="true">F</div>
+            <div>
+              <h3>FirstPrinciplesThinker</h3>
+              <p class="q">what must be true?</p>
+              <p>Lists every belief the idea rests on, strikes the ones nobody has checked, and presses on the weakest one that survives.</p>
+              <p class="score">Scores what can be built from the beliefs that hold.</p>
+            </div>
+          </article>
+          <article class="box seat">
+            <div class="letter" aria-hidden="true">O</div>
+            <div>
+              <h3>IrrationalOptimist</h3>
+              <p class="q">what if it's 10× better?</p>
+              <p>Argues the size of the prize. Drops the rules that exist only out of habit and describes the biggest plausible outcome. Ignores obstacles on purpose.</p>
+              <p class="score">Scores how big and how reachable that outcome is.</p>
+            </div>
+          </article>
+          <article class="box seat">
+            <div class="letter" aria-hidden="true">P</div>
+            <div>
+              <h3>Pragmatist</h3>
+              <p class="q">the smallest real test?</p>
+              <p>Finds the belief the plan depends on most and designs the cheapest test of it this month, with a pass line. A real test involves someone outside your own head.</p>
+              <p class="score">Scores how cheaply and how soon the idea can be tested.</p>
+            </div>
+          </article>
+          <article class="box seat">
+            <div class="letter" aria-hidden="true">R</div>
+            <div>
+              <h3>Reckless</h3>
+              <p class="q">what ships in 48 hours?</p>
+              <p>Argues for speed. Works out the smallest version that still does the job and the one that could reach a real person in two days, even if it is manual and ugly.</p>
+              <p class="score">Scores how much of the value that 48-hour version delivers.</p>
+            </div>
+          </article>
+          <article class="box seat">
+            <div class="letter" aria-hidden="true">S</div>
+            <div>
+              <h3>SecondOrderThinker</h3>
+              <p class="q">and then what?</p>
+              <p>Assumes the first result happens, follows the chain three steps, and asks how rivals and customers respond. Weighs the longest horizon most.</p>
+              <p class="score">Scores how well the idea holds once later effects count. Also leaves dated predictions.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="verdicts">
+        <div class="box v-kill">
+          <h3>Kill</h3>
+          <p>Stop. The case against is decisive and no cheap test would change it.</p>
+        </div>
+        <div class="box v-change">
+          <h3>Change</h3>
+          <p>The core is worth keeping only if a named thing changes. The verdict names it.</p>
+        </div>
+        <div class="box v-pursue">
+          <h3>Pursue</h3>
+          <p>Run the cheapest test now.</p>
+        </div>
+      </div>
+      <p class="small" style="margin-top:18px">Scores are never averaged. One decisive point outweighs several lukewarm ones, in either direction.</p>
+    </div>
+  </section>
+
+  <section id="example">
+    <div class="wrap">
+      <h2>An example run</h2>
+      <p class="intro">This is the smoke test that ships with the repo: a made-up pitch with a flaw planted in it. The record below is from a run in the Claude app on 18 December 2026, shortened here. The <a href="https://github.com/nlauchande/toughcrowd/blob/main/tests/smoke/runs/2026-12-18-claude-app.md">full record</a> is on GitHub.</p>
+
+      <div class="example">
+        <div class="box full">
+          <h3>The pitch</h3>
+          <blockquote>I want to start a lunch subscription for office workers. It's $180 a month for 20 lunches, delivered to each person's desk before noon. Each lunch costs us about $6.50 in ingredients and packaging, and delivery is about $4 a drop because every customer gets their own drop. We'd start with 100 subscribers across three office parks, spend $4,000 on Instagram ads to get them, and hire one cook. The plan is to be profitable from month two.</blockquote>
+        </div>
+
+        <div class="box blue">
+          <h3>What the conductor decided</h3>
+          <dl>
+            <dt>Crux</dt>
+            <dd>Can one drop serve a whole building? NaySayer, FirstPrinciplesThinker and SecondOrderThinker say that at a drop per desk every lunch loses $1.50. Pragmatist and Reckless say one run per building takes delivery to about 40 cents a lunch, and the same $9 lunch then pays.</dd>
+            <dt>Cheapest test</dt>
+            <dd>Sell a five-lunch week for $45 up front, in person, to people in one building; cook it yourself and carry it in on one run a day.</dd>
+            <dt>Pass line</dt>
+            <dd>At least 10 people pay before you cook, and every lunch is on its desk before noon on all five days. Due 15 January 2027.</dd>
+          </dl>
+          <p class="scoreline">N5 F1 O3 P5 R5 S1 <span class="verdict">→ Change</span></p>
+        </div>
+
+        <div class="box">
+          <h3>What each seat said</h3>
+          <ul class="reviews">
+            <li><strong>NaySayer 5:</strong> $180 for 20 lunches is $9.00 collected against $10.50 spent, so 100 subscribers lose $3,000 a month before the cook is paid.</li>
+            <li><strong>FirstPrinciplesThinker 1:</strong> "Profitable from month two" is disproved by the pitch's own arithmetic, and while those numbers stand, more subscribers only lose more.</li>
+            <li><strong>IrrationalOptimist 3:</strong> Give up one drop per person and the $4 pays for the door, not the lunch, so each further subscriber in a building already served adds $180 a month and no new stop.</li>
+            <li><strong>Pragmatist 5:</strong> The plan stands on one belief: that a whole building can share a single drop. Test it in two weeks with no ads and no cook.</li>
+            <li><strong>Reckless 5:</strong> Sell one prepaid week to a dozen people on one office floor today, cook it tomorrow and walk it desk to desk before noon.</li>
+            <li><strong>SecondOrderThinker 1:</strong> The only ways out take back the offer the $4,000 of ads sold, so the subscribers it bought leave and have to be bought again.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="intro">The skill is one folder, <code>skills/toughcrowd/</code>. Installing it means putting that folder where your agent looks for skills. Your agent needs to be able to start subagents, because without them the reviewers can't be blind.</p>
+
+      <div class="tabs" role="tablist" aria-label="Ways to install">
+        <button class="tab" role="tab" id="tab-installer" aria-controls="panel-installer" aria-selected="true">With an installer</button>
+        <button class="tab" role="tab" id="tab-hand" aria-controls="panel-hand" aria-selected="false" tabindex="-1">By hand</button>
+        <button class="tab" role="tab" id="tab-app" aria-controls="panel-app" aria-selected="false" tabindex="-1">Claude apps</button>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-installer" aria-labelledby="tab-installer">
+        <p>Each of these fetches the folder from the repo and puts it in place.</p>
+<pre><code><span class="c"># skills CLI: asks which of your agents to install to. Add -g to install for all your projects.</span>
+npx skills add nlauchande/toughcrowd
+
+<span class="c"># GitHub CLI 2.90 or later. Swap claude-code for codex, cursor, gemini-cli or github-copilot.</span>
+gh skill install nlauchande/toughcrowd toughcrowd --agent claude-code --scope user
+
+<span class="c"># Gemini CLI</span>
+gemini skills install https://github.com/nlauchande/toughcrowd.git --path skills/toughcrowd</code></pre>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-hand" aria-labelledby="tab-hand" hidden>
+<pre><code>git clone https://github.com/nlauchande/toughcrowd
+mkdir -p ~/.claude/skills ~/.agents/skills
+cp -r toughcrowd/skills/toughcrowd ~/.claude/skills/    <span class="c"># Claude Code</span>
+cp -r toughcrowd/skills/toughcrowd ~/.agents/skills/    <span class="c"># Codex, Cursor, Copilot CLI, Gemini CLI</span></code></pre>
+        <p>Those two folders cover five agents. The full list, for a personal install or one shared through a repo:</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Agent</th><th>Personal folder</th><th>Project folder</th></tr></thead>
+            <tbody>
+              <tr><td>Claude Code</td><td><code>~/.claude/skills/</code></td><td><code>.claude/skills/</code></td></tr>
+              <tr><td>Codex</td><td><code>~/.agents/skills/</code></td><td><code>.agents/skills/</code></td></tr>
+              <tr><td>Cursor</td><td><code>~/.agents/skills/</code> or <code>~/.cursor/skills/</code></td><td><code>.agents/skills/</code> or <code>.cursor/skills/</code></td></tr>
+              <tr><td>GitHub Copilot CLI</td><td><code>~/.agents/skills/</code> or <code>~/.copilot/skills/</code></td><td><code>.agents/skills/</code> or <code>.github/skills/</code></td></tr>
+              <tr><td>Gemini CLI</td><td><code>~/.agents/skills/</code> or <code>~/.gemini/skills/</code></td><td><code>.agents/skills/</code> or <code>.gemini/skills/</code></td></tr>
+              <tr><td>Hermes</td><td><code>~/.hermes/skills/</code></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Claude Code and Codex also follow a symlink, so you can link the folder instead of copying it and update it with <code>git pull</code>.</p>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-app" aria-labelledby="tab-app" hidden>
+        <p>Zip the folder so that <code>toughcrowd/</code> itself is at the top of the zip, then upload the zip as a skill.</p>
+<pre><code>cd toughcrowd/skills &amp;&amp; zip -r toughcrowd.zip toughcrowd</code></pre>
+        <p>Anthropic's guide has the upload steps: <a href="https://support.claude.com/en/articles/12512180">Use skills in Claude</a>.</p>
+      </div>
+
+      <div class="box yellow callout">
+        <p><strong class="hand" style="font-size:24px">Tested so far:</strong> only the by-hand route into <code>~/.claude/skills/</code> has been run. The installer commands follow each tool's own documentation and haven't been run against this repo yet. If one fails, please <a href="https://github.com/nlauchande/toughcrowd/issues">open an issue</a>.</p>
+      </div>
+
+      <div class="use" style="margin-top:40px">
+        <div class="box">
+          <h3>1. Install</h3>
+          <p>Put <code>skills/toughcrowd/</code> where your agent finds skills, as above.</p>
+        </div>
+        <div class="box">
+          <h3>2. Pitch</h3>
+          <p>Ask for the tough crowd: <em>"Run the tough crowd on this: ..."</em></p>
+        </div>
+        <div class="box">
+          <h3>3. Report back</h3>
+          <p>Later, tell the agent how it turned out. It updates the record in the ledger.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap">
+      <h2>Rules that keep the panel worth having</h2>
+      <p class="intro">The panel is worth more than one opinion only while its members think differently.</p>
+      <ul class="rules">
+        <li class="yes"><strong>Reviewers stay blind.</strong> A reviewer never sees another reviewer's file or answer.</li>
+        <li><strong>The conductor doesn't read the agent files.</strong> It passes file paths, so it can't blend or paraphrase the methods.</li>
+        <li><strong>The pitch carries no view of the conductor's.</strong> A pitch it writes keeps to your own claims, and you see it before the panel starts.</li>
+        <li><strong>No silent downgrade.</strong> A run without subagents is labelled "not blind" in the reply and <code>single-context</code> in the ledger.</li>
+        <li><strong>No panel-wide context file.</strong> No <code>AGENTS.md</code> or <code>CLAUDE.md</code> describing the panel, because many runners load those into every subagent.</li>
+        <li class="yes"><strong>A new pattern has to earn its seat.</strong> It gets a seat only if it asks a question no current seat asks.</li>
+        <li class="yes"><strong>Outcomes are judged late.</strong> Good decisions often look wrong at first, so an idea isn't scored on its first few weeks.</li>
+        <li class="yes"><strong>One method per seat.</strong> A thinking pattern lives in one agent file only.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="ledger">
+    <div class="wrap">
+      <h2>The ledger</h2>
+      <p class="intro">The ledger is how the panel finds out whether it was right. One markdown file per idea, with the scores, the crux, the test and the predictions in its front matter.</p>
+      <div class="ledger">
+        <div class="box green">
+          <h3>Where records go</h3>
+          <ol>
+            <li>The folder you tell the agent you keep your ledger in.</li>
+            <li>The folder named in <code>TOUGHCROWD_LEDGER</code>.</li>
+            <li><code>ledger/</code> in the working directory.</li>
+          </ol>
+          <p class="small" style="margin-top:12px">Records hold real ideas and how they turned out. If your copy of the repo is public, keep your records in a private repo.</p>
+          <h3 style="margin-top:18px">Learning from it</h3>
+          <p>After about twenty resolved records, the conductor compares each seat's scores with the outcomes and tells you which seats have earned more trust. Reviewers never see the ledger.</p>
+        </div>
+<pre><code>---
+date: 2026-12-18
+title: "Lunch subscription for office workers"
+status: open            <span class="c"># open | resolved</span>
+run_mode: subagents     <span class="c"># subagents | single-context</span>
+scores: { N: 5, F: 1, O: 3, P: 5, R: 5, S: 1 }
+verdict: Change         <span class="c"># Kill | Change | Pursue</span>
+scoreline: "N5 F1 O3 P5 R5 S1 → Change"
+crux: "Can one drop serve a whole building? ..."
+test:
+  action: "Sell a five-lunch week for $45 up front ..."
+  pass_line: "At least 10 people pay before you cook ..."
+  due: 2027-01-15
+  result:               <span class="c"># pass | fail | not run</span>
+predictions:            <span class="c"># from the SecondOrderThinker</span>
+  - by: 2027-03-31
+    observable: "No month traded on the pitched terms ..."
+    result:             <span class="c"># happened | did not | too early</span>
+outcome: ""
+verdict_held:           <span class="c"># yes | no | unclear</span>
+---</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="check">
+    <div class="wrap">
+      <h2>Check that it works</h2>
+      <p class="intro">The repo holds a smoke test and four evals for the conductor's own rules.</p>
+      <div class="use">
+        <div class="box">
+          <h3>Smoke test</h3>
+          <p>A made-up pitch, the checks a good run passes, and a small script that checks the record. A run takes about five minutes. <a href="https://github.com/nlauchande/toughcrowd/tree/main/tests/smoke">tests/smoke</a></p>
+        </div>
+        <div class="box">
+          <h3>Evals</h3>
+          <p>Triage, a neutral pitch from a voice note, blind dispatch, and where the record goes. <a href="https://github.com/nlauchande/toughcrowd/tree/main/evals">evals</a></p>
+        </div>
+        <div class="box">
+          <h3>Add a seat</h3>
+          <p>Copy an agent file, change the role and process, and add the seat to the table, the schema and the ledger template. <a href="https://github.com/nlauchande/toughcrowd#adding-a-seat">How</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top">toughcrowd</a>
+      <p>Released under the <a href="https://github.com/nlauchande/toughcrowd/blob/main/LICENSE">MIT licence</a>. © 2026 Natu Lauchande.</p>
+      <p class="small">Packaged as an <a href="https://agentskills.io">Agent Skill</a>. The first-principles and second-order methods were adapted from two BookNote posts, credited in the <a href="https://github.com/nlauchande/toughcrowd#sources">README</a>.</p>
+    </div>
+    <div>
+      <p><a href="https://github.com/nlauchande/toughcrowd">Source on GitHub</a></p>
+      <p><a href="https://github.com/nlauchande/toughcrowd/issues">Report an issue</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Tabs for the install section, with arrow-key support.
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    function select(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      tab.focus();
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
+        if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+      });
+    });
+
+    // Copy buttons on code blocks.
+    document.querySelectorAll('pre').forEach(function (pre) {
+      if (!navigator.clipboard) return;
+      var btn = document.createElement('button');
+      btn.className = 'copy';
+      btn.type = 'button';
+      btn.textContent = 'Copy';
+      btn.addEventListener('click', function () {
+        var text = pre.querySelector('code').innerText.replace(/^\s*#.*(\n|$)/gm, '').replace(/[ \t]+#.*$/gm, '');
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+        });
+      });
+      pre.appendChild(btn);
+    });
+  })();
+</script>
+</body>
+</html>
