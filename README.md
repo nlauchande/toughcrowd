@@ -90,6 +90,7 @@ skills/toughcrowd/
 ledger/                            one record per idea
 tests/smoke/                       a made-up pitch and the checks a good run passes
 evals/                             test cases for the conductor's rules, kept outside the skill
+docs/                              the website (published with GitHub Pages) and the diagram
 ```
 
 The `agents/` folder follows the layout Anthropic uses in its own skills: a file of instructions for each subagent the skill starts.
