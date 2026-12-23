@@ -93,7 +93,7 @@ function showLine(line, to) {
 }
 function clearLine() { $("said").hidden = true; }
 
-function onEvent(e) {
+function draw(e) {
   const { session } = show;
   if (e.type === "words") caption(e.text);
   if (e.type === "hand" && e.line.kind === "question") people[e.line.seat].box.classList.add("hand-up");
@@ -182,6 +182,10 @@ function start(mode, { script = null, title = "" } = {}) {
   hush(mode === "demo" ? "" : mode === "speak" ? "The room is quiet. Go on." : "The room is quiet. Type your first sentence.");
 
   const voice = new TimedVoice(voices);
+  // A slow critic can still answer after you left. That belongs to the old pitch and not to this one.
+  const mine = show;
+  const onEvent = (e) => { if (show === mine) draw(e); };
+  const onTrouble = (problem) => { if (show === mine) trouble(problem); };
   if (mode === "demo") {
     const brain = new ScriptBrain(script);
     show.session = new Session({ brain, voice, speaker: new ScriptedSpeaker(script, brain, { tts: voices }), onEvent });
@@ -190,7 +194,7 @@ function start(mode, { script = null, title = "" } = {}) {
       ? { answerMs: 75000, answerPauseMs: 2500, staleMs: 60000, staleWords: 60, silenceMs: 180000, showMs: 15 * 60000 }
       : { staleWords: 60, staleMs: 30000, silenceMs: 90000 };
     const speaker = mode === "speak" ? { tick() {}, quiet: (on) => show.mic?.listen(!on) } : null;
-    show.session = new Session({ brain: new LiveBrain({ post, onTrouble: trouble }), voice, speaker, rules, onEvent });
+    show.session = new Session({ brain: new LiveBrain({ post, onTrouble }), voice, speaker, rules, onEvent });
     if (mode === "speak") openMic();
   }
   show.session.start(performance.now());

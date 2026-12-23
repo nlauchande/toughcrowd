@@ -2,7 +2,7 @@
 import { openPage } from "./page.mjs";
 
 const [name, base] = process.argv.slice(2);
-const speed = { demo: 20, live: 2, broken: 4, nothing: 1 }[name];
+const speed = { demo: 20, live: 2, broken: 4, nothing: 1, leave: 2 }[name];
 const page = await openPage(base, { speed });
 const { ids, body, wait, text } = page;
 const out = { maxSpeaking: 0, asked: 0 };
@@ -69,6 +69,23 @@ if (name === "live" || name === "broken") {
 if (name === "nothing") {
   ids.own.click();
   Object.assign(out, { typeDisabled: ids.type.disabled, note: text("brain-note") });
+}
+if (name === "leave") {
+  // Leave while a critic is still weighing an answer, and start again at once.
+  ids.own.click(); ids.type.click();
+  await pitch(1);
+  while (body.dataset.phase !== "critic") { ids.typed.value = sentences[1]; ids.typing.onsubmit({ preventDefault() {} }); await new Promise((r) => setTimeout(r, 2000)); }
+  await wait("the question to end", () => body.dataset.phase === "answer");
+  ids.typed.value = "Fair point, so we start with one rack at one stop.";
+  ids.typing.onsubmit({ preventDefault() {} });
+  ids.done.click();
+  out.weighing = critics().filter((c) => c.classList.contains("weighing")).length;
+  ids.finish.click();
+  await wait("the check", () => body.dataset.screen === "check");
+  ids.leave.click(); ids.own.click(); ids.type.click();
+  const before = critics().map((c) => c.dataset.mood).join();
+  await new Promise((r) => setTimeout(r, 6000));
+  out.moved = critics().map((c) => c.dataset.mood).join() !== before;
 }
 clearInterval(watch);
 out.missing = page.missing;
