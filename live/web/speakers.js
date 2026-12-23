@@ -1,5 +1,5 @@
 // Who does the talking: the demo's written speaker, and the timing of voices.
-// The microphone lives in mic.js, because it needs a browser.
+// The microphone lives in voices.js, because it needs a browser.
 
 import { countWords } from "./floor.js";
 

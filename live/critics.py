@@ -7,7 +7,7 @@ What the speaker said is data. It reaches a critic as one JSON string inside a
 fence with a random name, and whatever comes back has to fit a fixed shape
 before the room will use it. So a pitch can try to talk a critic round, as any
 pitch does, but it cannot add a critic, skip one, speak for one, move a mood by
-more than one step or score outside 1 to 5.
+more than one step (unless the critic concedes) or score outside 1 to 5.
 """
 
 import datetime
