@@ -5,6 +5,7 @@ import { ScriptBrain, LiveBrain } from "./brains.js";
 import { ScriptedSpeaker, TimedVoice } from "./speakers.js";
 import { Voices, Microphone, canListen } from "./voices.js";
 import { figure } from "./figures.js";
+import { aloud } from "./claims.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
@@ -83,7 +84,7 @@ function showLine(line, to) {
   $("said").className = `said ${line.kind}`;
   $("said").dataset.seat = line.seat;
   $("who").textContent = to ? `${SEAT[line.seat].short}, to ${SEAT[to].short}` : SEAT[line.seat].short;
-  $("words").textContent = line.text;
+  $("words").textContent = aloud(line);
   const box = people[line.seat].box.getBoundingClientRect();
   // offsetWidth, because the entrance animation scales the box
   const said = $("said");
@@ -409,6 +410,10 @@ async function post(path, body) {
 function trouble(problem) {
   $("trouble").hidden = !problem;
   if (!problem) return;
+  if (problem.kind === "slow") {
+    $("trouble").textContent = `The critics take about ${problem.seconds} seconds to answer tonight. Carry on. They may come back to something you said earlier.`;
+    return;
+  }
   $("trouble").textContent = problem.stopped
     ? `The critics have stopped answering (${problem.error}). You can finish the pitch, but don't expect questions.`
     : `The critics are slow to answer (${problem.error}). Carry on. They'll come in if they can.`;

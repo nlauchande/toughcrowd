@@ -153,9 +153,10 @@ def exchanges_of(body, key, limit=12):
 class Room:
     """Everything the page can ask for."""
 
-    def __init__(self, adapter, quick, slow):
+    def __init__(self, adapter, quick, slow, prepare):
         self.adapter = adapter
         self.quick = quick
+        self.prepare = prepare
         self.slow = slow
         self.agents = critics.load_agents()
         self.rules = critics.load_decide_rules()
@@ -173,8 +174,16 @@ class Room:
                     raise AdapterError("bad_reply", str(error)) from None
 
     def react(self, body):
-        prompt = critics.react_prompt(self.agents, seat_of(body), text(body, "pitch"), exchanges_of(body, "asked"))
-        return self._ask(prompt, critics.check_react, self.quick, wait=False)
+        seats = body.get("seats")
+        if not isinstance(seats, list) or not seats or len(set(map(str, seats))) != len(seats) \
+                or any(s not in critics.SEAT_NAMES for s in seats):
+            raise BadRequest("seats is not a list of the six")
+        waiting = body.get("waiting") or []
+        if not isinstance(waiting, list) or len(waiting) > 6 or not all(isinstance(w, dict) for w in waiting):
+            raise BadRequest("waiting is not a short list")
+        waiting = [{"seat": seat_of(w), "line": text(w, "line", 400)} for w in waiting]
+        prompt = critics.react_prompt(self.agents, seats, text(body, "pitch"), exchanges_of(body, "asked"), waiting)
+        return self._ask(prompt, lambda value: critics.check_react(value, seats, len(waiting)), self.prepare, wait=False)
 
     def counter(self, body):
         other = body.get("other")
@@ -307,8 +316,8 @@ def make_handler(room, allowed_hosts):
     return Handler
 
 
-def make_server(command=DEFAULT_ADAPTER, port=8765, quick=25, slow=120):
-    room = Room(Adapter(command), quick, slow)
+def make_server(command=DEFAULT_ADAPTER, port=8765, quick=25, slow=120, prepare=60):
+    room = Room(Adapter(command), quick, slow, prepare)
     allowed = set()
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(room, allowed))
     server.daemon_threads = True
@@ -322,11 +331,12 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--adapter", default=os.environ.get("TOUGHCROWD_ADAPTER", DEFAULT_ADAPTER),
                         help="command that reads a prompt on stdin and prints the reply (default: %(default)s)")
-    parser.add_argument("--quick", type=float, default=25, help="seconds to wait for a line during the pitch")
+    parser.add_argument("--quick", type=float, default=25, help="seconds to wait for a critic's judgement of an answer")
+    parser.add_argument("--prepare", type=float, default=60, help="seconds to wait for questions, which are asked for ahead of time")
     parser.add_argument("--slow", type=float, default=120, help="seconds to wait for a score or the verdict")
     args = parser.parse_args(argv)
     try:
-        server = make_server(args.adapter, args.port, args.quick, args.slow)
+        server = make_server(args.adapter, args.port, args.quick, args.slow, args.prepare)
     except OSError as error:
         print("Could not open port %d: %s. Try --port with another number." % (args.port, error.strerror), file=sys.stderr)
         return 1

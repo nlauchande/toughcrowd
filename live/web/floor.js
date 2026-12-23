@@ -16,8 +16,9 @@ export const RULES = Object.freeze({
   openingWords: 20,      // or before this many words
   gapMs: 6500,           // speaker's guaranteed time between two questions
   gapWords: 8,           // and guaranteed words
-  staleWords: 45,        // a question about something said this long ago is dropped
-  staleMs: 25000,        // so is one that has waited this long
+  staleWords: 45,        // a question that names no claim is dropped this many words later
+  staleMs: 25000,        // or when it has waited this long
+  lateWords: 25,         // a claim made this long ago has to be brought up again by name
   replyStaleMs: 30000,   // a reply to an answer keeps a little longer
   maxLineWords: 18,      // longer lines are refused, not trimmed
   criticCapMs: 9000,     // a critic whose voice never reports back is stopped here
@@ -26,7 +27,7 @@ export const RULES = Object.freeze({
   answerMinWords: 5,     // but only after a real answer
   perCritic: 3,          // lines one critic may open or join, replies aside
   maxQuestions: 8,       // questions in one room
-  queueMax: 6,
+  queueMax: 10,          // six questions, and room for the replies
   silenceMs: 60000,      // a room this quiet is over
   showMs: 8 * 60000,     // every room is over by now, whatever happens
 });
@@ -39,9 +40,13 @@ export function countWords(text) {
 }
 
 export class Floor {
-  constructor({ emit = () => {}, rules = {} } = {}) {
+  // `gone` says why a claim no longer stands, or null. `unsure` says that the
+  // speaker has come back to it since, so another point goes first. The floor itself doesn't read words.
+  constructor({ emit = () => {}, rules = {}, gone = () => null, unsure = () => false } = {}) {
     this.rules = { ...RULES, ...rules };
     this.emit = emit;
+    this.gone = gone;
+    this.unsure = unsure;
     this.phase = "idle";
     this.words = 0;            // everything the speaker has said, answers included
     this.lastSound = 0;        // last time the speaker made a sound or typed a key
@@ -116,8 +121,10 @@ export class Floor {
   // ---- what the critics do
 
   // Offer a line. Nothing offered is owed a turn. Returns true if it is waiting.
-  //   { id, seat, kind, text, heardAt, urgency, to }
-  // heardAt is how many of the speaker's words the critic had heard.
+  //   { id, seat, kind, text, heardAt, urgency, to, claim }
+  // heardAt is how many of the speaker's words the critic had heard. claim is
+  // where the speaker said what a question is about: { from, to } in words. A
+  // question with a claim lasts as long as the claim does.
   offer(now, line) {
     const refuse = (why) => { this.#drop(line, why, now); return false; };
     if (!this.live) return refuse("over");
@@ -125,16 +132,21 @@ export class Floor {
     const words = countWords(line.text);
     if (words === 0 || words > this.rules.maxLineWords) return refuse("too long");
     if (this.queue.some((l) => l.id === line.id) || this.current?.id === line.id) return refuse("twice");
+    let older = null;          // this critic's waiting question, if the new one is about something newer
     if (line.kind !== "reply") {
       if (this.stoodDown.has(line.seat)) return refuse("stood down");
-      if (this.queue.some((l) => l.seat === line.seat && l.kind === line.kind)) return refuse("already waiting");
+      const mine = this.queue.find((l) => l.seat === line.seat && l.kind === line.kind);
+      if (mine && !(line.claim?.to > (mine.claim?.to ?? Infinity))) return refuse("already waiting");
+      older = mine;
     }
     if (line.kind === "counter") {
       const target = this.#find(line.to);
       if (!target || target.kind !== "question" || target.seat === line.seat) return refuse("nothing to counter");
     }
     const waiting = { urgency: 1, heardAt: this.words, ...line, offeredAt: now };
-    if (this.#stale(waiting, now)) return refuse("stale");
+    const why = this.#stale(waiting, now);
+    if (why) return refuse(why);
+    if (older) this.withdraw(now, older.id, "newer");
     if (this.queue.length >= this.rules.queueMax) return refuse("full");
     this.queue.push(waiting);
     this.emit({ type: "hand", line: waiting, at: now });
@@ -149,6 +161,17 @@ export class Floor {
     this.emit({ type: "finished", line, at: now });
     this.#afterLine(line, now);
   }
+
+  // A waiting line is let go.
+  withdraw(now, id, why = "settled") {
+    const line = this.queue.find((l) => l.id === id);
+    if (!line) return;
+    this.queue = this.queue.filter((l) => l !== line);
+    this.#drop(line, why, now);
+  }
+
+  // Is this question about something said a while ago?
+  late(line) { return !!line.claim && this.words - line.claim.to > this.rules.lateWords; }
 
   // This critic is satisfied and asks nothing more.
   standDown(now, seat) {
@@ -220,6 +243,7 @@ export class Floor {
     // A reply to the answer before last would sound like a reply to the last one.
     if (line.kind === "reply" && line.to && line.to !== this.lastQuestion) return "stale";
     if (line.kind === "reply") return now - line.offeredAt >= r.replyStaleMs ? "stale" : null;
+    if (line.claim) return this.gone(line);
     if (this.words - line.heardAt > r.staleWords) return "stale";
     if (now - line.offeredAt >= r.staleMs) return "stale";
     return null;
@@ -234,9 +258,10 @@ export class Floor {
     if (this.questions >= r.maxQuestions) return null;
     if (this.questions > 0 && (now - this.floorSince < r.gapMs || this.floorWords < r.gapWords)) return null;
     const count = (seat) => this.lines[seat] || 0;
+    const doubt = (l) => this.late(l) && this.unsure(l);
     return this.queue
       .filter((l) => l.kind === "question" && l.seat !== this.lastAsker && count(l.seat) < r.perCritic)
-      .sort((a, b) => count(a.seat) - count(b.seat) || b.urgency - a.urgency || a.offeredAt - b.offeredAt)[0] || null;
+      .sort((a, b) => doubt(a) - doubt(b) || count(a.seat) - count(b.seat) || this.late(a) - this.late(b) || b.urgency - a.urgency || a.offeredAt - b.offeredAt)[0] || null;
   }
 
   #speak(line, now) {

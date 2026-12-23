@@ -2,7 +2,7 @@
 import { openPage } from "./page.mjs";
 
 const [name, base] = process.argv.slice(2);
-const speed = { demo: 20, live: 2, broken: 4, nothing: 1, leave: 2, patience: 6 }[name];
+const speed = { demo: 20, live: 2, broken: 4, nothing: 1, leave: 2, patience: 6, crawl: 4 }[name];
 const page = await openPage(base, { speed });
 const { ids, body, wait, text } = page;
 const out = { maxSpeaking: 0, asked: 0 };
@@ -65,6 +65,12 @@ if (name === "live" || name === "broken") {
     await wait("the failure", () => !ids["again-row"].hidden);
     Object.assign(out, { waiting: text("waiting-title"), again: !ids["again-row"].hidden, verdict: ids.verdict.textContent });
   }
+}
+if (name === "crawl") {
+  ids.own.click(); ids.type.click();
+  await pitch(4);
+  await wait("a question", () => out.asked > 0, 20000);
+  out.trouble = text("trouble");
 }
 if (name === "nothing") {
   ids.own.click();

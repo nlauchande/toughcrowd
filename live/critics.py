@@ -76,16 +76,33 @@ def _critic(agents, seat, turn, blocks):
     return "\n\n".join([agents[seat].strip(), "---", ROOM, turn, DATA_NOTE] + blocks) + "\n"
 
 
-def react_prompt(agents, seat, pitch, asked):
+def react_prompt(agents, seats, pitch, asked, waiting):
+    """One critic, or several in one call when the command is slow."""
+    alone = len(seats) == 1
     turn = (
-        "The speaker is still talking. Prepare one interruption for the next pause: your single sharpest "
-        "point or question about what was said most recently, as you would say it aloud. Twelve words is "
-        "plenty and %d is the limit. Name the thing you mean, so that it fits no other pitch. Do not repeat "
-        "a point that was already raised. If you have nothing worth stopping them for, give an empty line.\n\n"
-        "Return one JSON object and nothing else: "
-        '{"line": "<your words, or empty>", "urgency": <1, 2 or 3, where 3 decides the idea>}' % 15
-    )
-    return _critic(agents, seat, turn, [fence("pitch-so-far", pitch), fence("already-asked", asked)])
+        "The speaker is still talking. Prepare one interruption%s for a pause that may come only a minute from "
+        "now: the single sharpest point or question about one of the pitch's main claims, as it would be said "
+        "aloud. Choose a claim that carries the idea and still stands. If the speaker took something back, "
+        "leave it alone. Prefer what was said most recently when two would do. Do not repeat a point that was "
+        "already asked or is waiting. A critic with nothing worth stopping them for is left out.\n\n"
+        "Return one JSON object and nothing else, with these fields:\n"
+        "- points: a list of objects with seat (%s), about (four to twelve words copied exactly from the pitch, "
+        "the claim you mean), topic (its name as you would say it aloud, one to three words, such as \"the "
+        "price\"), line (your words; twelve is plenty and %d is the limit) and urgency (1, 2 or 3, where 3 "
+        "decides the idea).\n"
+        "- settled: the numbers of the waiting points that the speaker has since answered or taken back, or []."
+        % ("" if alone else " for each critic named here", " or ".join(seats), 15))
+    if not alone:
+        turn += ("\n- counter: null, or one critic who disagrees aloud with one of these points: an object with to "
+                 "(whose point), seat (who disagrees) and line (15 words at most).")
+    blocks = [fence("pitch-so-far", pitch), fence("already-asked", asked),
+              fence("waiting", [dict(n=n, **item) for n, item in enumerate(waiting, 1)])]
+    if alone:
+        return _critic(agents, seats[0], turn, blocks)
+    return "\n\n".join([
+        "You speak for several critics tonight, because calls are slow. Their files follow. Give each one's own "
+        "point in that critic's own voice, and give no two the same claim."]
+        + [agents[seat].strip() for seat in seats] + ["---", ROOM, turn, DATA_NOTE] + blocks) + "\n"
 
 
 def counter_prompt(agents, seat, pitch, other):
@@ -214,9 +231,48 @@ def _line(value):
     return line
 
 
-def check_react(value):
-    _keys(value, ("line", "urgency"))
-    return {"line": _line(value["line"]), "urgency": _whole(value["urgency"], "urgency", 1, 3)}
+def _point(item, seats):
+    if not isinstance(item, dict):
+        raise BadReply("a point is not an object")
+    _keys(item, ("seat", "about", "topic", "line", "urgency"))
+    if item["seat"] not in seats:
+        raise BadReply("a point is signed by another seat")
+    topic = _text(item["topic"], "topic", 40)
+    if len(topic.split()) > 3:
+        raise BadReply("topic is over 3 words")
+    if not _line(item["line"]):
+        raise BadReply("line is empty")
+    return {"seat": item["seat"], "about": _text(item["about"], "about", 200), "topic": topic.rstrip(".!?"),
+            "line": _line(item["line"]), "urgency": _whole(item["urgency"], "urgency", 1, 3)}
+
+
+def check_react(value, seats, waiting):
+    """One bad point doesn't cost the others theirs, unless all of them are bad."""
+    _keys(value, ("points", "settled"), ("counter",))
+    points, settled, counter = value["points"], value["settled"], value.get("counter")
+    if not isinstance(points, list) or len(points) > len(SEATS):
+        raise BadReply("points is not a list of six at most")
+    if not isinstance(settled, list) or any(type(n) is not int or not 1 <= n <= waiting for n in settled):
+        raise BadReply("settled names a point that isn't waiting")
+    good, wrong = {}, None
+    for item in points:
+        try:
+            point = _point(item, seats)
+            good.setdefault(point["seat"], point)
+        except BadReply as error:
+            wrong = error
+    if wrong and not good:
+        raise wrong
+    out = {"points": list(good.values()), "settled": sorted(set(settled)), "counter": None}
+    if isinstance(counter, dict) and set(counter) == {"to", "seat", "line"} \
+            and counter["to"] in good and counter["seat"] in seats and counter["seat"] != counter["to"]:
+        try:
+            line = _line(counter["line"])
+        except BadReply:
+            line = ""
+        if line:
+            out["counter"] = {"to": counter["to"], "seat": counter["seat"], "line": line}
+    return out
 
 
 def check_counter(value):
