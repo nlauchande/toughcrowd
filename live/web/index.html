@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toughcrowd live</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="opening">
+
+<header class="bar">
+  <span class="brand">Toughcrowd <b>live</b></span>
+  <span class="badge" id="badge" hidden></span>
+  <span class="clock" id="clock" hidden>0:00</span>
+  <button type="button" class="quiet" id="sound" aria-pressed="true">Voices on</button>
+  <button type="button" class="quiet" id="lights">House lights up</button>
+</header>
+
+<main>
+  <section class="title" id="title">
+    <h1>Toughcrowd <span>live</span></h1>
+    <p>Pitch an idea out loud. Six critics cut in when you pause, argue with each other, and go quiet when you answer well.</p>
+  </section>
+
+  <section class="room" id="room" aria-label="The six critics"></section>
+
+  <section class="line" id="line" aria-live="polite">
+    <div class="said" id="said" hidden><span class="who" id="who"></span><p id="words"></p></div>
+    <p class="hush" id="hush"></p>
+  </section>
+
+  <section class="stage" id="stage" hidden>
+    <svg class="mic" viewBox="0 0 80 240" aria-hidden="true"><path class="pole" d="M38 74h5v150h-5z"/><path class="foot" d="M10 230q0-9 30-9t30 9v4H10z"/><path class="grip" d="M31 44h19l-3 34H34z"/><rect class="head" x="24" y="4" width="33" height="44" rx="16"/><path class="mesh" d="M24 20h33M24 30h33M32 6v40M40.5 4v44M49 6v40"/></svg>
+    <div class="fuse" id="fuse" hidden><div class="fuse-track"><i id="burn"></i></div><span id="left"></span></div>
+    <p class="caption" id="caption" aria-label="Your words"></p>
+    <form class="typing" id="typing" hidden>
+      <label class="sr" for="typed">Your next words</label>
+      <textarea id="typed" rows="2" placeholder="Type a sentence, then press Enter to say it"></textarea>
+      <button type="submit">Say it</button>
+    </form>
+    <div class="controls">
+      <button type="button" class="hold" id="hold" aria-pressed="false">Hold the floor</button>
+      <button type="button" id="done" disabled>That's my answer</button>
+      <button type="button" id="finish">That's my pitch</button>
+    </div>
+    <p class="trouble" id="trouble" role="status" hidden></p>
+  </section>
+
+  <section class="doors" id="doors">
+    <button type="button" class="primary" id="watch">Watch the demo<small>Three minutes. Written lines, no model.</small></button>
+    <button type="button" id="own">Pitch your own idea<small id="own-note">Out loud or typed.</small></button>
+  </section>
+
+  <section class="sheet" id="setup" hidden>
+    <h2>Before you go on</h2>
+    <label for="idea">What's the idea called?</label>
+    <input id="idea" maxlength="80" autocomplete="off" placeholder="A few words">
+    <div class="pair">
+      <button type="button" class="primary" id="speak">Speak it</button>
+      <button type="button" id="type">Type it</button>
+    </div>
+    <p id="speech-note">If you speak, your browser turns the sound into text. Chrome and Edge send the sound to their maker's servers to do that, and other browsers may too. If you type, no sound is recorded.</p>
+    <p id="brain-note"></p>
+    <p>Hold the floor keeps everyone quiet until you let go. The space bar does the same when you aren't typing.</p>
+  </section>
+
+  <section class="sheet" id="check" hidden>
+    <h2>This is what the room heard</h2>
+    <p>Fix anything that was misheard. The critics score these words.</p>
+    <label class="sr" for="heard">Your pitch</label>
+    <textarea id="heard" rows="9"></textarea>
+    <div class="pair"><button type="button" class="primary" id="ask-scores">Ask for scores</button><button type="button" id="leave">Leave without a verdict</button></div>
+  </section>
+
+  <section class="waiting" id="waiting" hidden>
+    <h2 id="waiting-title">The panel is writing its scores</h2>
+    <ul id="slips"></ul>
+    <div class="pair" id="again-row" hidden><button type="button" class="primary" id="again">Ask again</button></div>
+  </section>
+
+  <article class="verdict" id="verdict" hidden></article>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
