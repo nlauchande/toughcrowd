@@ -33,6 +33,7 @@ FILES = {"/" + p.name: p for p in WEB.iterdir() if p.suffix in TYPES}
 FILES["/"] = WEB / "index.html"
 DEFAULT_ADAPTER = "claude -p --tools ''"
 MAX_BODY = 200_000
+MAX_ANSWER = 6_000
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
@@ -120,6 +121,12 @@ def text(body, key, limit=critics.MAX_TEXT, empty=False):
     return value
 
 
+def answer_of(body):
+    """An answer can't be edited afterwards, so a very long one is cut and not refused."""
+    answer = text(body, "answer", MAX_BODY, empty=True)
+    return answer if len(answer) <= MAX_ANSWER else answer[:MAX_ANSWER] + " [cut here, it was too long]"
+
+
 def seat_of(body, key="seat"):
     if body.get(key) not in critics.SEAT_NAMES:
         raise BadRequest("%s is not one of the six" % key)
@@ -134,7 +141,7 @@ def exchanges_of(body, key, limit=12):
     for item in items:
         if not isinstance(item, dict):
             raise BadRequest("%s holds something odd" % key)
-        entry = {"seat": seat_of(item), "question": text(item, "question", 400), "answer": text(item, "answer", 6000, empty=True)}
+        entry = {"seat": seat_of(item), "question": text(item, "question", 400), "answer": answer_of(item)}
         if isinstance(item.get("counter"), dict):
             entry["counter"] = {"seat": seat_of(item["counter"]), "text": text(item["counter"], "text", 400)}
         if isinstance(item.get("reply"), str) and item["reply"]:
@@ -179,7 +186,7 @@ class Room:
 
     def judge(self, body):
         prompt = critics.judge_prompt(self.agents, seat_of(body), text(body, "pitch"),
-                                      text(body, "question", 400), text(body, "answer", 6000))
+                                      text(body, "question", 400), answer_of(body))
         return self._ask(prompt, critics.check_judge, self.quick)
 
     def score(self, body):

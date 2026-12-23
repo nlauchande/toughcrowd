@@ -196,6 +196,16 @@ def test_garbage_never_reaches_the_page(client, path, body):
     assert (status, reply["kind"]) == (502, "bad_reply")
 
 
+def test_a_very_long_answer_does_not_lock_every_critic_out(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_LOG", str(tmp_path / "log"))
+    c, long = client(), "word " * 4000
+    exchange = [{"seat": "NaySayer", "question": "Q?", "answer": long}]
+    assert c.post("/api/score", {"seat": "NaySayer", "pitch": PITCH, "exchanges": exchange})[0] == 200
+    assert c.post("/api/judge", {"seat": "NaySayer", "pitch": PITCH, "question": "Q?", "answer": long})[0] == 200
+    for line in (tmp_path / "log").read_text().splitlines():
+        assert "[cut here, it was too long]" in line and len(line) < 20_000
+
+
 def test_a_missing_command_is_reported():
     s = server.make_server("no-such-command-here", 0)
     try:
