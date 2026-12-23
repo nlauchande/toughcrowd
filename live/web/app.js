@@ -281,6 +281,14 @@ async function demoVerdict() {
   verdict({ reviews, decision, pitch: script.pitch.map((p) => p.text).join(" "), title: script.title });
 }
 
+// A model can take minutes. Say so, or the page looks stuck.
+async function explained(work) {
+  const title = $("waiting-title");
+  const said = title.textContent;
+  const slow = setTimeout(() => { if (title.textContent === said) title.textContent = `${said}. It's slow tonight. A critic who takes too long is given up on, so this ends by itself.`; }, 15000);
+  try { return await work; } finally { clearTimeout(slow); }
+}
+
 async function askScores() {
   const { session, answers } = show;
   show.pitch = $("heard").value.trim();
@@ -292,12 +300,12 @@ async function askScores() {
   const got = show.answers || answers;
   const states = Object.fromEntries(SEATS.map(({ seat }) => [seat, got[seat] ? { kind: "in", text: "score in" } : { kind: "wait", text: "writing" }]));
   slips(states);
-  await Promise.all(SEATS.filter(({ seat }) => !got[seat]).map(async ({ seat }) => {
+  await explained(Promise.all(SEATS.filter(({ seat }) => !got[seat]).map(async ({ seat }) => {
     const r = await post("/api/score", { seat, pitch: show.pitch, exchanges: session.exchanges() });
     if (r.ok) got[seat] = r.data;
     states[seat] = r.ok ? { kind: "in", text: "score in" } : { kind: "lost", text: `no score: ${r.error}` };
     slips(states);
-  }));
+  })));
   const reviews = SEATS.map((s) => got[s.seat]).filter(Boolean);
   if (reviews.length < SEATS.length) {
     // Never fill a missing seat in. The skill has the same rule.
@@ -306,7 +314,7 @@ async function askScores() {
     return;
   }
   $("waiting-title").textContent = "Finding the question that decides it";
-  const d = await post("/api/decide", { pitch: show.pitch, reviews });
+  const d = await explained(post("/api/decide", { pitch: show.pitch, reviews }));
   if (!d.ok) {
     $("waiting-title").textContent = `The scores are in, but the verdict failed: ${d.error}`;
     $("again-row").hidden = false;

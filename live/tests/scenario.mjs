@@ -2,7 +2,7 @@
 import { openPage } from "./page.mjs";
 
 const [name, base] = process.argv.slice(2);
-const speed = { demo: 20, live: 2, broken: 4, nothing: 1, leave: 2 }[name];
+const speed = { demo: 20, live: 2, broken: 4, nothing: 1, leave: 2, patience: 6 }[name];
 const page = await openPage(base, { speed });
 const { ids, body, wait, text } = page;
 const out = { maxSpeaking: 0, asked: 0 };
@@ -86,6 +86,18 @@ if (name === "leave") {
   const before = critics().map((c) => c.dataset.mood).join();
   await new Promise((r) => setTimeout(r, 6000));
   out.moved = critics().map((c) => c.dataset.mood).join() !== before;
+}
+if (name === "patience") {
+  ids.own.click(); ids.type.click();
+  await pitch(2);
+  ids.finish.click();
+  await wait("the check", () => body.dataset.screen === "check");
+  ids["ask-scores"].click();
+  out.first = text("waiting-title");
+  await new Promise((r) => setTimeout(r, 20000));
+  out.later = text("waiting-title");
+  await wait("the end of it", () => !ids["again-row"].hidden);
+  out.last = text("waiting-title");
 }
 clearInterval(watch);
 out.missing = page.missing;

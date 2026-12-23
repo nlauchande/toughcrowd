@@ -63,6 +63,13 @@ test("a critic who answers after you left doesn't touch the next pitch", { timeo
   assert.equal(r.moved, false, "the lamps belong to the new pitch");
 });
 
+test("a critic who takes long over a score is explained while you wait", { timeout: 60000 }, async () => {
+  const r = await scenario("patience", "hang", "--quick", "0.4", "--slow", "5");
+  assert.doesNotMatch(r.first, /slow/);
+  assert.match(r.later, /slow.*ends by itself/);
+  assert.match(r.last, /no verdict yet/);
+});
+
 for (const [mode, flags] of [["garbage", []], ["hang", ["--quick", "0.4", "--slow", "0.6"]], ["fail", []]]) {
   test(`live with a critic that gives ${mode}: the pitch goes on, the page says so, and no verdict is made up`, { timeout: 60000 }, async () => {
     const r = await scenario("broken", mode, ...flags);
