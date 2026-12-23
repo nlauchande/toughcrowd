@@ -147,17 +147,28 @@ def decide_prompt(rules, pitch, reviews, today):
 
 # ---------------------------------------------------------------- checking
 
+START = re.compile(r'\{\s*"')
+
+
 def find_object(text):
-    """The first JSON object in a reply, with or without a code fence round it."""
+    """The one JSON object in a reply, with or without words or a code fence round it.
+
+    Two different objects are refused, and so is a broken one. A critic may quote the
+    pitch, and a pitch may hold a ready-made review, so taking the first that fits
+    would let the pitch score itself."""
     decoder = json.JSONDecoder()
-    for match in re.finditer(r"\{", text):
+    found, at = None, 0
+    while match := START.search(text, at):
         try:
-            value, _ = decoder.raw_decode(text[match.start():])
-        except ValueError:
-            continue
-        if isinstance(value, dict):
-            return value
-    raise BadReply("no JSON object in the reply")
+            value, at = decoder.raw_decode(text, match.start())
+        except (ValueError, RecursionError):
+            raise BadReply("broken JSON in the reply") from None
+        if found is not None and value != found:
+            raise BadReply("more than one answer in the reply")
+        found = value
+    if found is None:
+        raise BadReply("no JSON object in the reply")
+    return found
 
 
 def _keys(value, required, optional=()):
