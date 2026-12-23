@@ -1,0 +1,72 @@
+{
+  "label": "demo, written lines",
+  "about": "A made-up pitch with lines a person wrote. No model runs.",
+  "title": "Fixit Shelf",
+  "pitch": [
+    { "text": "This is Fixit Shelf. It's a repair counter inside a public library." },
+    { "text": "You bring a broken lamp, a radio, a toy that stopped talking, and you leave it with a tag." },
+    { "text": "Let me finish this part. Volunteers fix it on Saturday, and you collect it with your library books.", "hold": true },
+    { "text": "People throw these things away because a repair costs more than a new one.", "hold": true },
+    { "text": "The library already has the room, the opening hours and the people walking in.", "pause": 1600 },
+    { "text": "We tried it on two Saturdays at one branch. Forty-one things came in, and twenty-nine went home working." },
+    { "text": "Next we want an app, so you can follow your repair and see photos of it.", "pause": 1600 },
+    { "text": "Each branch needs four fixers for two hours, and a box of parts that costs about sixty dollars a month.", "pause": 1600 },
+    { "text": "Members would pay five dollars a month. So twelve members cover the parts for one branch.", "pause": 1600 },
+    { "text": "So here's what I want to do next. Three branches, three months, and a five dollar box by the door.", "pause": 1600 },
+    { "text": "Fixit Shelf. Bring it in broken. Take it home with your books." }
+  ],
+  "questions": [
+    {
+      "during": 1, "seat": "FirstPrinciplesThinker",
+      "text": "Do people want it fixed, or do they want a new one?"
+    },
+    {
+      "during": 4, "seat": "NaySayer",
+      "text": "Who pays when a repaired heater burns down somebody's kitchen?",
+      "counter": { "seat": "IrrationalOptimist", "text": "That's one heater. There's a library in every town." },
+      "answer": "Fair. So no heaters. We refuse anything that makes heat, and everything with a plug gets a safety test before it leaves the shelf.",
+      "verdict": { "move": 1, "concede": true, "line": "Fine. Refuse the heat and I'll drop the fire." }
+    },
+    {
+      "during": 6, "seat": "Reckless",
+      "text": "Kill the app. Paper tags, one table, open this Saturday.",
+      "answer": "You're right. Paper tags worked on both Saturdays. The app can wait until somebody asks for it.",
+      "verdict": { "move": 1, "concede": true, "line": "Good. Now you're one table away from open." }
+    },
+    {
+      "during": 7, "seat": "SecondOrderThinker",
+      "text": "And then what, when your best fixer gets tired in June?",
+      "counter": { "seat": "Pragmatist", "text": "Nobody's tired yet. First count who comes back at all." },
+      "answer": "We'd find more volunteers. People love doing this kind of thing.",
+      "verdict": { "move": -1, "concede": false, "line": "That's a hope. I asked for a plan." }
+    },
+    {
+      "during": 8, "seat": "FirstPrinciplesThinker",
+      "text": "Did anyone pay, or did they only say thank you?",
+      "answer": "Nobody paid, because we didn't ask. Nine people offered us money, and we said no.",
+      "verdict": { "move": 1, "concede": false, "line": "Nine offers is a clue. It isn't a fact yet." }
+    },
+    {
+      "during": 9, "seat": "Pragmatist",
+      "text": "Why three branches? One box at one branch answers it.",
+      "counter": { "seat": "IrrationalOptimist", "text": "Three is timid. Every library already owns a table." },
+      "answer": "One branch, then. Same table, two more Saturdays, and this time we ask for the five dollars.",
+      "verdict": { "move": 1, "concede": true, "line": "That's a real test. I'm done." }
+    }
+  ],
+  "reviews": [
+    { "reviewer": "NaySayer", "score": 2, "case": "The likeliest end was one bad repair starting a fire, and you now refuse anything that makes heat. What is left is smaller: a wrongly wired lamp that passes a rushed safety test.", "flips_if": "The library's insurer refuses to cover items repaired by volunteers." },
+    { "reviewer": "FirstPrinciplesThinker", "score": 3, "case": "Things came in and most went home working, so the need and the skill have been checked. That anyone pays has not. Nine offers you turned down are not nine payments.", "flips_if": "Twelve people pay five dollars at the counter without being talked into it." },
+    { "reviewer": "IrrationalOptimist", "score": 4, "case": "The building, the hours and the visitors already exist in every town with a library. If one branch runs on a shelf, a table and four people, the next one needs no landlord and no launch.", "flips_if": "A second library says no to giving up the shelf." },
+    { "reviewer": "Pragmatist", "score": 5, "case": "One table, one box and two Saturdays you already know how to run will tell you whether people pay. It costs about the price of a box of parts.", "flips_if": "The branch won't let you take money on the premises." },
+    { "reviewer": "Reckless", "score": 4, "case": "Paper tags and one table already did the job twice. The only thing missing is a box with a price on it, and that can be there on Saturday.", "flips_if": "People leave without their item because nobody could tell them when it would be ready." },
+    { "reviewer": "SecondOrderThinker", "score": 2, "case": "If it works, more broken things arrive and the same four people fix them for nothing. You answered that with hope. The better the shelf does, the sooner the fixers stop coming.", "flips_if": "Three of the four fixers turn up again for the fourth Saturday without being chased.", "predictions": [ { "in_days": 90, "observable": "At least three of the first four fixers are still on the rota." }, { "in_days": 180, "observable": "The shelf still opens every week without the founder fixing things." } ] }
+  ],
+  "decision": {
+    "sentence": "Go ahead at one branch: put a five dollar box on the table for the next two Saturdays, and look at the count on {due}.",
+    "question": "Will people pay five dollars, and will the fixers come back?",
+    "crux": "Whether the shelf keeps itself going: the IrrationalOptimist says the library makes it easy to repeat, and the SecondOrderThinker says success wears out the four people who do the work.",
+    "test": { "action": "Run two more Saturdays at the same branch with paper tags and a five dollar box, and write down who fixes and who pays.", "pass_line": "At least twelve people pay, and at least three of the four fixers come to both Saturdays.", "in_days": 30 },
+    "verdict": "Pursue"
+  }
+}
