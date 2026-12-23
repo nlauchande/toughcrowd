@@ -262,7 +262,8 @@ export class Floor {
       return this.#beginAnswer(now);
     }
     if (line.kind === "counter") return this.#beginAnswer(now);
-    // A reply uses up no floor time, so the speaker's guaranteed gap goes on.
+    // A reply uses up no floor time, so the speaker's guaranteed gap waits for it.
+    this.floorSince += now - line.startedAt;
     this.lastSound = now;
     this.#go("speaker", now);
   }

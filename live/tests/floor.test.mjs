@@ -158,6 +158,20 @@ test("the speaker gets a guaranteed stretch between two questions", () => {
   assert.ok(second.at - back >= RULES.gapMs);
 });
 
+test("a critic's reply doesn't eat into the speaker's guaranteed stretch", () => {
+  const r = warm();
+  r.ask("NaySayer"); r.run(1000); r.finishLine(); r.say(6); r.floor.answered(r.now);
+  const back = r.now;
+  r.ask("NaySayer", { kind: "reply", text: "Fine." });
+  r.run(1000);
+  assert.equal(r.floor.current.kind, "reply");
+  r.run(5000); r.finishLine();
+  r.ask("Reckless");
+  for (let i = 0; i < 9; i += 1) { r.floor.heard(r.now, 1); r.run(100); }
+  r.run(20000);
+  assert.ok(r.of("speak")[2].at - back >= RULES.gapMs + 5000, `${r.of("speak")[2].at - back}`);
+});
+
 test("a rival may answer a question at once, then the speaker answers the question", () => {
   const r = warm();
   const q = r.ask("NaySayer");
