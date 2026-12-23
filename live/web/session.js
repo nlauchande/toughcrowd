@@ -3,9 +3,11 @@
 //
 //   speaker  tick(now, session): makes session.say(...) calls, or none if a person drives it
 //   voice    say(line, now), tick(now) -> true when the line has been said, stop()
-//   brain    onWords(now, session), onQuestion(line, session), judge(note, session) -> promise
+//   brain    onWords(now, session), tick(now, session) if it has one, onQuestion(line, session),
+//            judge(note, session) -> promise
 
 import { Floor, countWords } from "./floor.js";
+import { locate, sameClaim, takenBack, touched, wordsOf } from "./claims.js";
 
 export const SEATS = [
   { seat: "NaySayer", letter: "N", short: "NaySayer", asks: "Why did it fail?", mood: 1 },
@@ -33,7 +35,9 @@ export class Session {
     this.moves = [];        // every change of mood and what caused it
     this.dropped = [];      // lines that never got the floor
     this.judging = 0;
-    this.floor = new Floor({ rules, emit: (e) => this.#onFloor(e) });
+    this.heard = [];        // every word the speaker has said, in order, answers included
+    this.floor = new Floor({ rules, emit: (e) => this.#onFloor(e), gone: (line) => this.#gone(line),
+      unsure: (line) => touched(this.heard, line, line.heardAt) });
     this.serial = 0;
   }
 
@@ -48,12 +52,14 @@ export class Session {
     if (this.floor.phase === "critic" && this.voice.tick(now)) this.floor.spoken(now, this.floor.current.id);
     if (this.floor.live) this.speaker?.tick(now, this);
     this.floor.tick(now);
+    if (this.floor.live) this.brain.tick?.(now, this);
   }
 
   // Words the speaker has finished saying or typing.
   say(now, text) {
     const clean = String(text).replace(/\s+/g, " ").trim();
     if (!clean || !this.floor.live) return;
+    this.heard.push(...wordsOf(clean));
     this.floor.heard(now, countWords(clean));
     if (this.floor.phase === "answer") {
       const note = this.notes.at(-1);
@@ -72,6 +78,7 @@ export class Session {
   late(text) {
     const clean = String(text).replace(/\s+/g, " ").trim();
     if (!clean) return;
+    this.heard.push(...wordsOf(clean));
     this.floor.words += countWords(clean);
     if (this.pitch.length) this.pitch[this.pitch.length - 1] += ` ${clean}`;
     else this.pitch.push(clean);
@@ -79,9 +86,13 @@ export class Session {
   }
 
   // A critic's line, from a script or from a model. The floor decides its fate.
+  // `about` holds the words of the speaker's that the line is about. If the
+  // speaker never said them, the line has the short life of a passing remark.
   offer(now, line) {
     this.serial += 1;
     const full = { id: `${line.kind}-${this.serial}`, ...line };
+    const claim = line.about ? locate(this.heard, line.about) : null;
+    if (claim) full.claim = claim;
     return this.floor.offer(now, full) ? full : null;
   }
 
@@ -97,8 +108,16 @@ export class Session {
 
   // ---- inside
 
+  // Why the claim behind a question no longer stands, or null. What the critic had
+  // already heard is the critic's business. Only the words since then are checked.
+  #gone(line) {
+    if (this.notes.some((n) => n.answeredAt > line.heardAt && sameClaim(n.line, line))) return "answered";
+    return takenBack(this.heard, line, line.heardAt) ? "taken back" : null;
+  }
+
   #onFloor(e) {
     if (e.type === "speak") {
+      if (e.line.kind === "question" && e.line.topic && this.floor.late(e.line)) e.line.lead = `Back to ${e.line.topic}.`;
       const { seat, kind, text } = e.line;
       if (kind === "question") {
         this.notes.push({ seat, question: text, line: e.line, answer: "", counter: null, move: null, reply: "" });
@@ -117,6 +136,7 @@ export class Session {
     this.onEvent(e);
     if (e.type === "answered") {
       this.notes.at(-1).done = true;
+      if (e.words) this.notes.at(-1).answeredAt = this.floor.words;
       this.#weigh(this.notes.at(-1));
     }
   }

@@ -1,0 +1,126 @@
+{
+  "about": "Made-up pitches for the simulated critics. 'gone' is the number of the sentence (from 0) that takes the claim back. Written before the code that looks for it.",
+  "pitches": [
+    {
+      "title": "Umbrella racks",
+      "say": [
+        "We want to rent umbrellas at bus stops across the whole city, for one coin an hour.",
+        "People get wet on the walk from the stop to the office every single winter, and they hate it.",
+        "Each stop gets a rack of twenty umbrellas with a lock that opens from a phone.",
+        "The bus company pays for the racks, because it wants dry seats and fewer complaints.",
+        "We think one umbrella in ten goes missing in a month, and we can live with that.",
+        "Then we sell the space on the canopy to local shops, who want to be seen in the rain.",
+        "Actually, forget the phone lock, because half the people we met wait with cold hands and no battery.",
+        "So it is a coin slot, like a shopping trolley, and you get your coin back when you return it.",
+        "We start with forty stops along the two busiest lines, in the first week of October.",
+        "One van and two people move umbrellas from the full racks to the empty ones every night.",
+        "We asked the city for permission in June and they told us to come back with a drawing.",
+        "On reflection the shops can wait, we will not put adverts on the canopy in the first year.",
+        "If it works we take the same rack to train stations and to the hospital car park.",
+        "What we want tonight is eight thousand to build ten racks and run them until spring."
+      ],
+      "claims": [
+        { "id": "u1", "quote": "for one coin an hour", "topic": "the price" },
+        { "id": "u2", "quote": "a lock that opens from a phone", "topic": "the phone lock", "gone": 6 },
+        { "id": "u3", "quote": "The bus company pays for the racks", "topic": "the bus company" },
+        { "id": "u4", "quote": "one umbrella in ten goes missing", "topic": "the missing umbrellas" },
+        { "id": "u5", "quote": "we sell the space on the canopy", "topic": "the adverts", "gone": 11 },
+        { "id": "u6", "quote": "forty stops along the two busiest lines", "topic": "the forty stops" },
+        { "id": "u7", "quote": "One van and two people", "topic": "the van" },
+        { "id": "u8", "quote": "We asked the city for permission", "topic": "the permission" },
+        { "id": "u9", "quote": "eight thousand to build ten racks", "topic": "the money" }
+      ]
+    },
+    {
+      "title": "Quiet kitchen",
+      "say": [
+        "This is a shared kitchen that home cooks can book by the hour, with everything already in it.",
+        "Right now they cook at night at home, and the rules say they may not sell what they make.",
+        "We rent an old bakery near the market, with three stoves and a walk in fridge.",
+        "A cook pays fifteen an hour and brings nothing except the food and a clean apron.",
+        "We already have thirty names on a list, and eleven of them say they would book every week.",
+        "I run the front desk myself for the first year, so there is no salary to find.",
+        "We also deliver the food, because the cooks have no time to drive around the city.",
+        "The food inspector visits once and the certificate covers every cook who works there.",
+        "Our nearest rival is a hotel kitchen that charges forty and only opens after ten at night.",
+        "Someone else can drive, by the way, that part was a distraction and I am leaving it out.",
+        "We need sixty booked hours a week to cover the rent, the power and the insurance.",
+        "I said I would run the desk, but my sister is taking that over, and she needs to be paid.",
+        "After one good year we open a second kitchen on the other side of the river.",
+        "Tonight I want to know if you would sign a two year lease on that bakery."
+      ],
+      "claims": [
+        { "id": "k1", "quote": "home cooks can book by the hour", "topic": "the hourly booking" },
+        { "id": "k2", "quote": "We rent an old bakery near the market", "topic": "the bakery" },
+        { "id": "k3", "quote": "eleven of them say they would book", "topic": "the eleven cooks" },
+        { "id": "k4", "quote": "I run the front desk myself", "topic": "the front desk", "gone": 11 },
+        { "id": "k5", "quote": "We also deliver the food", "topic": "the delivery", "gone": 9 },
+        { "id": "k6", "quote": "the certificate covers every cook", "topic": "the certificate" },
+        { "id": "k7", "quote": "sixty booked hours a week", "topic": "the sixty hours" },
+        { "id": "k8", "quote": "we open a second kitchen", "topic": "the second kitchen" },
+        { "id": "k9", "quote": "a two year lease on that bakery", "topic": "the lease" }
+      ]
+    },
+    {
+      "title": "Night homework line",
+      "say": [
+        "Children get stuck on homework at eight in the evening, when no teacher is awake to help.",
+        "So we answer a phone line from six until ten, with retired teachers on the other end.",
+        "The call is free for the family, and the school pays two a month for each child.",
+        "A teacher talks for ten minutes at most and never gives the answer away.",
+        "We ran it for three weeks with one school, and ninety calls came in from sixty children.",
+        "The teachers are volunteers, because they told us they miss the classroom.",
+        "We record every call so that a parent can listen to it the next day.",
+        "Maths is most of it, so we begin with maths and add reading in the spring.",
+        "Having thought about it, we are paying the teachers after all, ten for an evening.",
+        "Four schools have asked to join, and one of them has already sent a signed form.",
+        "The recordings are gone as well, no recordings, parents get a short note instead.",
+        "Twelve teachers can cover four schools, as long as the calls spread out over the evening.",
+        "A big publisher could copy this in a month, but they do not have the teachers.",
+        "I am asking for permission to run it in four schools from January until Easter."
+      ],
+      "claims": [
+        { "id": "h1", "quote": "with retired teachers on the other end", "topic": "the retired teachers" },
+        { "id": "h2", "quote": "the school pays two a month", "topic": "the school fee" },
+        { "id": "h3", "quote": "ninety calls came in from sixty children", "topic": "the trial" },
+        { "id": "h4", "quote": "The teachers are volunteers", "topic": "the volunteers", "gone": 8 },
+        { "id": "h5", "quote": "We record every call", "topic": "the recordings", "gone": 10 },
+        { "id": "h6", "quote": "we begin with maths", "topic": "the maths" },
+        { "id": "h7", "quote": "Four schools have asked to join", "topic": "the four schools" },
+        { "id": "h8", "quote": "Twelve teachers can cover four schools", "topic": "the twelve teachers" },
+        { "id": "h9", "quote": "A big publisher could copy this", "topic": "the publisher" }
+      ]
+    }
+  ],
+  "words": {
+    "about": "Does a later sentence take the claim back? Written before the code. The word rule can't get all of these right.",
+    "yes": [
+      ["it comes with an app that tracks every parcel", "the app", "Forget the app, a text message will do."],
+      ["we charge nine dollars a month", "the price", "We dropped the monthly charge last week."],
+      ["we open in three cities at once", "the three cities", "Not three cities, just the one."],
+      ["we hire two drivers", "the drivers", "There are no drivers any more, people collect it themselves."],
+      ["the bikes are free for students", "the free bikes", "Students won't get free bikes in the first year."],
+      ["we build our own battery", "the battery", "We buy the battery instead of making it."],
+      ["we sell through supermarkets", "the supermarkets", "Scrap the supermarkets, we sell from the farm gate."],
+      ["the council pays half", "the council", "It turns out the money comes from the parents and nobody else."],
+      ["every member gets a printed magazine", "the magazine", "The magazine is gone, it cost more than the fee."],
+      ["we launch in March", "the launch date", "March was too early, so call it September."],
+      ["we use drones to deliver it", "the drones", "We stopped using drones after the first test."],
+      ["a doctor checks each result", "the doctor", "I take that back about the doctor, a nurse does it."]
+    ],
+    "no": [
+      ["it comes with an app that tracks every parcel", "the app", "The app took two people six weeks to write."],
+      ["we charge nine dollars a month", "the price", "A coffee costs more than that these days."],
+      ["we open in three cities at once", "the three cities", "The three cities are an hour apart by train."],
+      ["we hire two drivers", "the drivers", "The drivers know every street in the old town."],
+      ["the bikes are free for students", "the free bikes", "Nobody else gives students a bike for nothing."],
+      ["we build our own battery", "the battery", "Our battery lasts nine hours in the cold."],
+      ["we sell through supermarkets", "the supermarkets", "Two supermarkets said yes and one has not replied."],
+      ["the council pays half", "the council", "The council signed the letter on Monday."],
+      ["every member gets a printed magazine", "the magazine", "People keep the magazine by the kettle for weeks."],
+      ["we launch in March", "the launch date", "Everybody asks us about the launch, and they can't wait."],
+      ["we use drones to deliver it", "the drones", "The drones never fly over a school."],
+      ["a doctor checks each result", "the doctor", "The doctor has twenty years in the same clinic."]
+    ]
+  }
+}

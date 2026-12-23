@@ -2,6 +2,7 @@
 // The microphone lives in voices.js, because it needs a browser.
 
 import { countWords } from "./floor.js";
+import { aloud } from "./claims.js";
 
 const WORDS_PER_SECOND = 2.7;
 export const speakingMs = (text) => 350 + (countWords(text) / WORDS_PER_SECOND) * 1000;
@@ -11,8 +12,8 @@ export const speakingMs = (text) => 350 + (countWords(text) / WORDS_PER_SECOND) 
 export class TimedVoice {
   constructor(tts = null) { this.tts = tts; }
   say(line, now) {
-    this.until = now + speakingMs(line.text);
-    this.sound = this.tts?.say(line.text, line.seat) || null;
+    this.until = now + speakingMs(aloud(line));
+    this.sound = this.tts?.say(aloud(line), line.seat) || null;
   }
   tick(now) { return now >= this.until && (!this.sound || this.sound.done); }
   stop() { this.tts?.stop(); this.sound = null; }

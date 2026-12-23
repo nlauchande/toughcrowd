@@ -6,9 +6,9 @@ import { SEATS } from "../web/session.js";
 const seats = SEATS.map((s) => s.seat);
 
 // A room on a pretend clock. say() is speech of `n` words at a steady rate.
-function room(rules = {}) {
+function room(rules = {}, more = {}) {
   const log = [];
-  const floor = new Floor({ rules, emit: (e) => log.push(e) });
+  const floor = new Floor({ rules, ...more, emit: (e) => log.push(e) });
   const r = {
     floor, log, now: 0,
     run(ms) { for (let t = 0; t < ms; t += 50) { r.now += 50; floor.tick(r.now); } },
@@ -121,6 +121,44 @@ test("a question that waited too long is dropped even if nothing more was said",
   r.ask("Reckless");
   r.run(RULES.staleMs + 200);
   assert.equal(r.of("drop").at(-1).why, "stale");
+});
+
+test("a question about a claim lasts as long as the claim, and not by the clock", () => {
+  let gone = null;
+  const r = room({}, { gone: () => gone });
+  r.say(30);
+  const line = r.ask("NaySayer", { claim: { from: 4, to: 9 } });
+  r.say(300);
+  r.run(100);
+  assert.deepEqual(r.of("drop"), []);
+  assert.ok(r.floor.late(r.floor.queue[0]));
+  r.run(1000);
+  assert.equal(r.floor.current.id, line.id);
+  const other = room({}, { gone: () => gone });
+  other.say(30);
+  other.ask("NaySayer", { claim: { from: 4, to: 9 } });
+  gone = "taken back";
+  other.run(1100);
+  assert.equal(other.of("speak").length, 0);
+  assert.equal(other.of("drop")[0].why, "taken back");
+});
+
+test("a critic's newer point takes the place of the older one, never the other way round", () => {
+  const r = warm();
+  const first = r.ask("NaySayer", { claim: { from: 4, to: 9 } });
+  assert.equal(r.ask("NaySayer", { claim: { from: 4, to: 9 } }).taken, false);
+  const second = r.ask("NaySayer", { claim: { from: 12, to: 20 } });
+  assert.deepEqual(r.floor.queue.map((l) => l.id), [second.id]);
+  assert.deepEqual(r.of("drop").map((e) => [e.line.id, e.why]).at(-1), [first.id, "newer"]);
+});
+
+test("a late point the speaker has come back to waits behind one that is clear", () => {
+  const r = room({}, { unsure: (l) => l.seat === "NaySayer" });
+  r.say(60);
+  r.ask("NaySayer", { claim: { from: 4, to: 9 }, urgency: 3 });
+  r.ask("Reckless", { claim: { from: 4, to: 9 }, urgency: 1 });
+  r.run(1000);
+  assert.equal(r.floor.current.seat, "Reckless");
 });
 
 test("no critic asks twice in a row, and quiet critics go first", () => {
@@ -282,14 +320,17 @@ test("random rooms keep every rule", () => {
   let lines = 0;
   for (let n = 0; n < 2000; n += 1) {
     const rules = { ...RULES, showMs: 150000 };
-    const r = room({ showMs: 150000 });
+    let clock = 0;
+    const r = room({ showMs: 150000 }, { gone: (l) => (clock > l.until ? "taken back" : null), unsure: (l) => l.urgency === 1 });
     let talkUntil = 0;
     while (r.floor.phase !== "ended") {
       r.now += 100;
+      clock = r.now;
       const p = r.floor.phase;
       if (r.now > talkUntil && rnd() < 0.05) talkUntil = r.now + rnd() * 9000;
       if (r.now < talkUntil && (p !== "critic" || rnd() < 0.02) && rnd() < 0.35) r.floor.heard(r.now, 1);
-      if (rnd() < 0.06) r.ask(pick(seats), { urgency: 1 + Math.floor(rnd() * 3), heardAt: Math.max(0, r.floor.words - Math.floor(rnd() * 70)) });
+      if (rnd() < 0.06) r.ask(pick(seats), { urgency: 1 + Math.floor(rnd() * 3), heardAt: Math.max(0, r.floor.words - Math.floor(rnd() * 70)),
+        ...(rnd() < 0.5 ? { claim: { from: 0, to: Math.floor(rnd() * r.floor.words) }, until: r.now + rnd() * 60000 } : {}) });
       const q = r.floor.queue.find((l) => l.kind === "question");
       if (q && rnd() < 0.1) r.ask(pick(seats), { kind: "counter", to: q.id });
       if (rnd() < 0.01) r.ask(pick(seats), { kind: "reply" });
@@ -312,7 +353,8 @@ test("random rooms keep every rule", () => {
         if (e.line.kind === "question") {
           assert.notEqual(e.line.seat, lastAsker, "never twice in a row");
           lastAsker = e.line.seat;
-          assert.ok(e.at - e.line.offeredAt <= rules.staleMs + 100);
+          if (e.line.claim) assert.ok(e.at <= e.line.until + 100, "the claim still stands");
+          else assert.ok(e.at - e.line.offeredAt <= rules.staleMs + 100);
         }
         if (e.line.kind !== "reply") { count[e.line.seat] = (count[e.line.seat] || 0) + 1; assert.ok(count[e.line.seat] <= rules.perCritic); }
       }

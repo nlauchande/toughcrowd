@@ -57,6 +57,13 @@ test("live with a slow critic: it still gets in", { timeout: 60000 }, async () =
   assert.ok(r.asked >= 1);
 });
 
+test("live with a very slow critic: it gets in, and the page says how slow it is", { timeout: 60000 }, async () => {
+  const r = await scenario("crawl", "slow 3");      // twelve seconds on the page's clock
+  assert.ok(r.asked >= 1);
+  assert.match(r.trouble, /take about 1[05] seconds.*come back to something you said earlier/);
+  assert.ok(r.maxSpeaking <= 1);
+});
+
 test("a critic who answers after you left doesn't touch the next pitch", { timeout: 60000 }, async () => {
   const r = await scenario("leave", "slow");
   assert.equal(r.weighing, 1);
@@ -64,13 +71,13 @@ test("a critic who answers after you left doesn't touch the next pitch", { timeo
 });
 
 test("a critic who takes long over a score is explained while you wait", { timeout: 60000 }, async () => {
-  const r = await scenario("patience", "hang", "--quick", "0.4", "--slow", "5");
+  const r = await scenario("patience", "hang", "--quick", "0.4", "--prepare", "0.4", "--slow", "5");
   assert.doesNotMatch(r.first, /slow/);
   assert.match(r.later, /slow.*ends by itself/);
   assert.match(r.last, /no verdict yet/);
 });
 
-for (const [mode, flags] of [["garbage", []], ["hang", ["--quick", "0.4", "--slow", "0.6"]], ["fail", []]]) {
+for (const [mode, flags] of [["garbage", []], ["hang", ["--quick", "0.4", "--prepare", "0.4", "--slow", "0.6"]], ["fail", []]]) {
   test(`live with a critic that gives ${mode}: the pitch goes on, the page says so, and no verdict is made up`, { timeout: 60000 }, async () => {
     const r = await scenario("broken", mode, ...flags);
     assert.equal(r.asked, 0);

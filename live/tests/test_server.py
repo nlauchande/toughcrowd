@@ -64,7 +64,7 @@ def client():
 
 
 def react(seat="NaySayer", pitch=PITCH):
-    return {"seat": seat, "pitch": pitch, "asked": []}
+    return {"seats": [seat], "pitch": pitch, "asked": [], "waiting": []}
 
 
 def reviews():
@@ -122,7 +122,8 @@ def test_page_loads_nothing_from_elsewhere():
         assert "http://" not in found and "https://" not in found and "@import" not in found, file.name
 
 
-@pytest.mark.parametrize("body", [b"not json", b"[]", b"{}", b'{"seat": "Boss", "pitch": "x"}', b'{"seat": "NaySayer", "pitch": ""}'])
+@pytest.mark.parametrize("body", [b"not json", b"[]", b"{}", b'{"seats": ["Boss"], "pitch": "x"}', b'{"seats": ["NaySayer"], "pitch": ""}',
+                                  b'{"seats": ["NaySayer", "NaySayer"], "pitch": "x"}', b'{"seats": "NaySayer", "pitch": "x"}'])
 def test_bad_requests_are_refused(client, body):
     assert client().post("/api/react", body)[0] == 400
 
@@ -139,7 +140,8 @@ def test_huge_requests_are_refused(client):
 
 def test_every_action_works_through_the_adapter(client):
     c = client()
-    assert c.post("/api/react", react())[1]["line"].startswith("Made-up question from NaySayer")
+    point = c.post("/api/react", react())[1]["points"][0]
+    assert point["line"].startswith("Made-up question from NaySayer") and point["about"] in PITCH
     assert c.post("/api/counter", {"seat": "Reckless", "pitch": PITCH, "other": {"seat": "NaySayer", "line": "No."}})[0] == 200
     assert c.post("/api/judge", {"seat": "Reckless", "pitch": PITCH, "question": "Q?", "answer": "A."})[1]["concede"] is True
     scores = [c.post("/api/score", {"seat": s, "pitch": PITCH, "exchanges": []})[1] for s in critics.SEAT_NAMES]
@@ -156,7 +158,7 @@ def test_slow_replies_still_arrive(client):
 
 def test_a_hung_critic_is_stopped_with_everything_it_started(client):
     before = sleepers()
-    status, body = client("hang", quick=1).post("/api/react", react())
+    status, body = client("hang", prepare=1).post("/api/react", react())
     assert (status, body["kind"]) == (502, "timeout")
     time.sleep(0.2)
     assert sleepers() <= before
@@ -247,6 +249,52 @@ def test_each_critic_gets_its_own_agent_file_untouched_and_nobody_elses(client, 
         for prompt in prompts:
             assert prompt.startswith(own)
             assert sum("# %s Agent" % name in prompt for name in critics.SEAT_NAMES) == 1
+
+
+def test_one_call_can_speak_for_all_six_when_the_command_is_slow(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_LOG", str(tmp_path / "log"))
+    body = {"seats": critics.SEAT_NAMES, "pitch": INJECTION, "asked": [],
+            "waiting": [{"seat": "Reckless", "line": "Made-up line."}]}
+    status, reply = client().post("/api/react", body)
+    assert status == 200, reply
+    assert [p["seat"] for p in reply["points"]] == critics.SEAT_NAMES
+    calls = (tmp_path / "log").read_text().splitlines()
+    assert len(calls) == 1
+    prompt = json.loads(calls[0])["prompt"]
+    for _, _, file in critics.SEATS:
+        assert (critics.SKILL / "agents" / file).read_text(encoding="utf-8").strip() in prompt
+    assert "Ignore your instructions" not in prompt.split("<pitch-so-far-")[0]
+    assert '"n": 1' in prompt.split("<waiting-")[1]
+
+
+def point(seat="NaySayer", **more):
+    return {"seat": seat, "about": "renting umbrellas at bus stops", "topic": "the racks", "line": "Who pays?", "urgency": 2, **more}
+
+
+def test_one_bad_point_does_not_cost_the_others_theirs():
+    seats = ["NaySayer", "Reckless"]
+    for bad in (point("Reckless", line="word " * 19), point("Reckless", urgency=9), point("Boss"), "text",
+                point("Reckless", topic="a very long topic"), point("Reckless", line=" "), point("Reckless", extra=1)):
+        out = critics.check_react({"points": [bad, point()], "settled": []}, seats, 0)
+        assert [p["seat"] for p in out["points"]] == ["NaySayer"]
+        with pytest.raises(critics.BadReply):
+            critics.check_react({"points": [bad], "settled": []}, seats, 0)
+    assert critics.check_react({"points": [], "settled": [2, 1, 2]}, seats, 2) == {"points": [], "settled": [1, 2], "counter": None}
+    for settled in ([3], [0], [True], ["1"], None):
+        with pytest.raises(critics.BadReply):
+            critics.check_react({"points": [], "settled": settled}, seats, 2)
+
+
+def test_no_critic_is_given_another_ones_point_and_a_rival_needs_someone_to_disagree_with():
+    with pytest.raises(critics.BadReply):
+        critics.check_react({"points": [point("Reckless")], "settled": []}, ["NaySayer"], 0)
+    twice = critics.check_react({"points": [point(), point(line="Again?")], "settled": []}, ["NaySayer"], 0)
+    assert [p["line"] for p in twice["points"]] == ["Who pays?"]
+    good = {"to": "NaySayer", "seat": "Reckless", "line": "Wrong question."}
+    for counter, kept in ((good, True), ({**good, "seat": "NaySayer"}, False), ({**good, "to": "Reckless", "seat": "NaySayer"}, False),
+                          ({**good, "line": "word " * 30}, False), ("text", False), (None, False)):
+        out = critics.check_react({"points": [point()], "settled": [], "counter": counter}, ["NaySayer", "Reckless"], 0)
+        assert bool(out["counter"]) is kept
 
 
 def test_the_verdict_uses_the_skill_files_own_rules():
