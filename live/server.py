@@ -98,7 +98,13 @@ class Adapter:
             os.killpg(process.pid, signal.SIGKILL)
         except (OSError, AttributeError):
             process.kill()
-        process.communicate()
+        process.wait()
+        # Not communicate(): a child that left the group may hold these open for as long as it likes.
+        for pipe in (process.stdin, process.stdout, process.stderr):
+            try:
+                pipe.close()
+            except OSError:
+                pass
 
 
 class BadRequest(ValueError):

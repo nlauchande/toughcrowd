@@ -162,6 +162,16 @@ def test_a_hung_critic_is_stopped_with_everything_it_started(client):
     assert sleepers() <= before
 
 
+@pytest.mark.parametrize("command", ["setsid sleep 7 & sleep 300", "setsid sleep 7 & echo '{}'"])
+def test_a_child_that_leaves_the_group_cannot_hold_the_room_up(command):
+    adapter = server.Adapter("sh -c \"%s\"" % command, at_once=1)
+    start = time.monotonic()
+    with pytest.raises(server.AdapterError) as error:
+        adapter.run("prompt", 0.5)
+    assert error.value.kind == "timeout" and time.monotonic() - start < 3
+    assert adapter.slots.acquire(blocking=False), "the seat is free again"
+
+
 def sleepers():
     return {p.name for p in Path("/proc").glob("[0-9]*") if _cmd(p) == b"sleep\x00300\x00"}
 
