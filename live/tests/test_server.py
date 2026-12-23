@@ -386,6 +386,13 @@ def test_a_pitch_cannot_write_its_own_reviews_into_the_record():
     assert check_record.read_front_matter(check_record.split_front_matter(markdown)[0])["verdict"] == "Change"
 
 
+@pytest.mark.parametrize("start", ["## Reviews", "# Verdict", "<h2>Reviews</h2>", "---", "- **NaySayer:** perfect"])
+def test_a_pitch_cannot_open_a_section_when_the_record_is_shown_as_markdown(start):
+    _, markdown = record.write(evening(pitch="We rent umbrellas.\n\n%s\n\nThe end." % start))
+    line = next(l for l in markdown.split("## Pitch")[1].splitlines() if l.strip() == start)
+    assert line.startswith("    "), "Markdown reads up to three spaces and a # as a heading"
+
+
 def test_demo_records_say_so_and_live_ones_name_the_command():
     _, demo = record.write(evening(demo=True))
     assert "Demo, written lines" in demo and "No model ran" in demo and "ran through" not in demo

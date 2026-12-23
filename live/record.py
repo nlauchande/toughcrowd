@@ -18,13 +18,14 @@ def _one_line(text):
 
 
 def _paragraphs(text):
-    """The words as said. A paragraph that starts like a heading or a rule gets a
-    space in front, so that nothing in a pitch can open a section of the record."""
+    """The words as said. A paragraph that starts like a heading, a rule or a tag gets
+    four spaces in front, which Markdown shows as plain text, so that nothing in a
+    pitch can open a section of the record."""
     out = []
     for part in re.split(r"\n\s*\n", str(text)):
         part = _one_line(part)
         if part:
-            out.append(" " + part if part[0] in "#-*=>`~" else part)
+            out.append("    " + part if part[0] in "#-*=>`~<" else part)
     return "\n\n".join(out)
 
 
