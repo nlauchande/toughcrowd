@@ -18,7 +18,7 @@ Open http://127.0.0.1:8765 and press **Watch the demo**. It plays by itself for 
 2. **0:32** NaySayer cuts in at the first real pause, and the Optimist disagrees with NaySayer before you can answer.
 3. **0:51** A good answer. NaySayer's lamp warms and NaySayer stands down.
 4. **1:52** A weak answer. SecondOrderThinker's lamp goes cold and stays cold.
-5. **2:54** The verdict. Press **Save the record** and open the file.
+5. **2:57** The verdict. Press **Save the record** and open the file.
 
 Press **Hold the floor** (or the space bar) at any moment. A critic who is speaking stops, and nobody cuts in until you let go.
 
