@@ -1,0 +1,3 @@
+I want to build an app where neighbours borrow tools from each other: drills, ladders, pressure washers. Members pay $5 a month and can borrow anything listed near them. Owners aren't paid for lending, but they can borrow from everyone else. Running it costs me $2,400 a month, including my own time, so at 400 members it covers its costs. I described the idea in our neighbourhood group and the post got 312 likes, so I'm confident about reaching 400 in the first few months. I'd start in my own suburb, where I already know people with good tools who would list them, and then copy it to the next suburb.
+
+Decision: build the app now, or leave it as an idea?

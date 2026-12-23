@@ -1,0 +1,3 @@
+We sell an invoicing tool to plumbers and electricians: 500 customers, $20 a month each. I want to add a free plan to grow faster. It would cover up to 3 invoices a month. Only 6 of our 500 customers send that few, so hardly anyone who pays today could move to it. We tested it with 1,000 free users over the last six months. They cost us about $0.30 a month each in hosting and support, $300 in all, and 60 of them upgraded and are still paying the $20, which is $1,200 a month. New sign-ups are capped at 500 a month, so costs can't run away while we watch the upgrade rate.
+
+Decision: open the free plan to everyone in the first quarter, or stay paid only?

@@ -1,0 +1,3 @@
+I run student services at a university and want to start a bike share on campus with 200 bikes. The bikes are $250 each and every bike needs a dock at $120, so the $60,000 we've been given covers it. Any student card unlocks a bike and rides are free, so there's nothing to manage. We asked students at the cycling club's stand on open day and 85% said they'd ride every week, so it will be well used. The halls of residence are at the top of the hill and the lecture buildings are at the bottom, about 2 km apart, so this is a trip that every student makes daily.
+
+Decision: order the bikes for the new term, or spend the money on something else?
