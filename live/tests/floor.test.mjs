@@ -190,6 +190,18 @@ test("a critic who stood down asks nothing more, but may finish a reply", () => 
   assert.equal(r.ask("NaySayer", { kind: "reply", text: "Fine." }).taken, true);
 });
 
+test("a reply to an old answer is dropped once another question has the floor", () => {
+  const r = warm();
+  const first = r.ask("NaySayer");
+  r.run(1000); r.finishLine(); r.say(6); r.floor.answered(r.now);
+  r.say(24);
+  r.ask("Reckless"); r.run(1000);
+  assert.equal(r.floor.current.seat, "Reckless");
+  const late = r.ask("NaySayer", { kind: "reply", text: "Fine, that settles it.", to: first.id });
+  assert.equal(late.taken, false);
+  assert.equal(r.of("drop").at(-1).why, "stale");
+});
+
 test("an answer ends on time, on a pause or on the button", () => {
   for (const [how, act] of [
     ["time", (r) => { for (let i = 0; i < 80; i += 1) { r.floor.heard(r.now, 1); r.run(400); } }],

@@ -50,6 +50,7 @@ export class Floor {
     this.current = null;       // the line being spoken: { ...line, startedAt }
     this.question = null;      // the question waiting for an answer
     this.lastAsker = null;     // seat that asked the last question
+    this.lastQuestion = null;  // id of that question
     this.lines = {};           // seat -> questions and counters spoken
     this.questions = 0;
     this.stoodDown = new Set();
@@ -216,6 +217,8 @@ export class Floor {
   #stale(line, now) {
     const r = this.rules;
     if (line.kind === "counter") return this.#find(line.to) ? null : "stale";
+    // A reply to the answer before last would sound like a reply to the last one.
+    if (line.kind === "reply" && line.to && line.to !== this.lastQuestion) return "stale";
     if (line.kind === "reply") return now - line.offeredAt >= r.replyStaleMs ? "stale" : null;
     if (this.words - line.heardAt > r.staleWords) return "stale";
     if (now - line.offeredAt >= r.staleMs) return "stale";
@@ -243,6 +246,7 @@ export class Floor {
     if (line.kind === "question") {
       this.questions += 1;
       this.lastAsker = line.seat;
+      this.lastQuestion = line.id;
     }
     if (this.phase !== "critic") this.#go("critic", now);
     this.emit({ type: "speak", line: this.current, at: now });

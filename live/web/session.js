@@ -150,7 +150,7 @@ export class Session {
       this.floor.standDown(this.now, seat);
     }
     this.onEvent({ type: "mood", seat, from, to, concede: !!concede });
-    if (line) this.offer(this.now, { seat, kind: "reply", text: line, note });
+    if (line) this.offer(this.now, { seat, kind: "reply", text: line, note, to: note.line.id });
   }
 }
 
