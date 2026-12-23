@@ -109,7 +109,8 @@ export class Session {
       this.speaker?.quiet?.(true);
       this.voice.say(e.line, e.at);
     }
-    if (e.type === "cut" || e.type === "end") this.voice.stop();
+    // "finished" too: a slow voice may still be talking when the floor moves on without it.
+    if (["finished", "cut", "end"].includes(e.type)) this.voice.stop();
     if (e.type === "finished" || e.type === "cut") this.speaker?.quiet?.(false);
     if (e.type === "hand" && e.line.kind === "question") this.brain.onQuestion(e.line, this);
     if (e.type === "drop") this.dropped.push({ seat: e.line.seat, text: e.line.text, why: e.why });

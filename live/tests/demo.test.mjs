@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { play, script } from "./play.mjs";
-import { SEATS, mindChanges } from "../web/session.js";
+import { SEATS, Session, mindChanges } from "../web/session.js";
 import { countWords, RULES } from "../web/floor.js";
 
 test("the demo plays by itself, says every planned line and ends", async () => {
@@ -46,4 +46,16 @@ test("every line in the script fits the rules, and the scores fit the schema's s
   assert.ok(RULES.maxLineWords >= 15);
   assert.deepEqual(script.reviews.map((r) => r.reviewer), SEATS.map((s) => s.seat));
   assert.equal(script.label, "demo, written lines");
+});
+
+test("a voice that is still talking when its time is up is stopped before anyone else speaks", () => {
+  const heard = [];
+  const voice = { say: (line) => heard.push(line.kind), tick: () => false, stop: () => heard.push("stop") };
+  const brain = { onWords() {}, judge: async () => null, onQuestion: (line, s) => s.offer(s.now, { kind: "counter", to: line.id, seat: "Reckless", text: "Wrong question." }) };
+  const session = new Session({ voice, brain });
+  session.start(0);
+  for (let t = 0; t < 7000; t += 100) { session.tick(t); session.say(t, "word"); }
+  session.offer(7000, { kind: "question", seat: "NaySayer", text: "Who pays?" });
+  for (let t = 7000; session.floor.phase !== "answer"; t += 100) session.tick(t);
+  assert.deepEqual(heard, ["question", "stop", "counter", "stop"]);
 });
